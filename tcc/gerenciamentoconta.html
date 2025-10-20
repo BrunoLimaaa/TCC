@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gerenciamento de Conta</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="gerenciamentoconta.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script defer src="./gerenciamentoconta.js"></script>
+</head>
+
+<body class="bg-white text-black min-h-screen flex flex-col font-mono">
+
+  <!-- ===== Cabeçalho ===== -->
+  <header class="header flex items-center justify-between p-4 border-b border-gray-300 bg-gray-50">
+    <div class="flex items-center space-x-2">
+      <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="logo" width="50" height="50"/>
+      <span class="text-lg font-semibold">GERENCIAMENTO DE CONTA</span>
+    </div>
+
+    <form class="flex items-center">
+      <input id="search" type="search" placeholder="Pesquise pela pessoa"
+        class="rounded-full bg-gray-100 text-black text-sm px-4 py-2 focus:outline-none">
+      <button type="submit" class="ml-2 text-gray-600 hover:text-black"><i class="fas fa-search"></i></button>
+    </form>
+  </header>
+
+  <!-- ===== Conteúdo Principal ===== -->
+  <main class="flex flex-1 overflow-hidden">
+
+    <!-- ==== Barra Lateral ==== -->
+    <nav class="sidebar bg-gray-200 w-60 p-4 flex flex-col justify-between">
+      <ul class="space-y-2">
+        <li><button onclick="redirect('inicioadm.html')" class="w-full text-left"><i class="fas fa-home"></i> INÍCIO</button></li>
+        <li><button onclick="redirect('configadm.html')" class="w-full text-left"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
+        <li><button class="active w-full text-left text-green-800"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
+        <li><button onclick="redirect('gerenciamentometaseokrs.html')" class="w-full text-left"><i class="fas fa-bullseye"></i> METAS E OKR'S</button></li>
+      </ul>
+      <button class="logout text-left text-red-600"><i class="fas fa-sign-out-alt"></i> SAIR</button>
+    </nav>
+
+    <!-- ==== Painéis Principais ==== -->
+    <section class="flex-1 flex overflow-hidden">
+
+      <!-- Painel Esquerdo - Lista de Contas -->
+      <aside class="accounts-panel w-72 bg-gray-100 p-4 overflow-y-auto">
+        <button id="addAccountBtn" class="add-account flex items-center justify-center space-x-2 w-full py-2 rounded-md bg-gray-300 hover:bg-gray-400 transition">
+          <span class="text-xl font-thin">+</span>
+          <span class="text-sm font-semibold">Adicionar conta</span>
+        </button>
+
+        <ul id="accountsList" class="mt-4 space-y-4"></ul>
+      </aside>
+
+      <!-- Painel Direito - Detalhes do Usuário -->
+      <article class="flex-1 p-8 relative overflow-y-auto text-center">
+        <!-- Mensagem inicial -->
+        <h2 id="userDetails" class="text-xl font-semibold mb-4">
+          Selecione uma conta para visualizar os detalhes
+        </h2>
+
+        <!-- Área de informações do usuário -->
+        <div id="userInfo" class="hidden max-w-md mx-auto bg-white rounded-lg shadow p-6 text-left">
+          <div class="flex flex-col items-center mb-4">
+            <img id="userPhoto" src="https://placehold.co/100x100/png?text=User"
+                 alt="Foto do usuário" class="rounded-full mb-2">
+            <p id="userName" class="text-lg font-semibold"></p>
+            <p id="userCargo" class="text-gray-500 text-sm"></p>
+          </div>
+
+          <label for="userObs" class="block font-semibold mb-2">Observação:</label>
+          <textarea id="userObs" rows="4"
+                    class="w-full border rounded p-2 text-sm"
+                    placeholder="Adicione observações sobre este usuário..."></textarea>
+
+          <div class="flex justify-end mt-4">
+            <button id="saveObsBtn"
+                    class="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800 transition">
+              Salvar Observação
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ===== Modal: Adicionar Nova Conta ===== -->
+  <div id="addAccountModal" class="fixed inset-0 hidden bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+      <h3 class="text-lg font-semibold mb-4 text-center">Adicionar nova conta</h3>
+
+      <form id="addAccountForm" class="space-y-3">
+        <input type="text" id="nome" placeholder="Nome" class="w-full border rounded p-2" required />
+        <input type="email" id="email" placeholder="E-mail" class="w-full border rounded p-2" required />
+        <input type="password" id="senha" placeholder="Senha" class="w-full border rounded p-2" required />
+        <input type="password" id="confirmacao_senha" placeholder="Confirmar senha" class="w-full border rounded p-2" required />
+
+        <select id="cargo" class="w-full border rounded p-2 bg-white" required>
+          <option value="">Selecione o cargo</option>
+          <option value="CEO">CEO</option>
+          <option value="Funcionário">Funcionário</option>
+        </select>
+
+        <div class="flex justify-end space-x-2">
+          <button type="button" id="cancelBtn" class="px-3 py-1 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+          <button type="submit" class="px-3 py-1 bg-green-700 text-white rounded hover:bg-green-800">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  </div>
+   <!-- Bottom right AI icon -->
+   <div class="fixed bottom-4 right-4 z-50 flex items-end">
+     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
+       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
+         <!-- mensagens inseridas aqui -->
+       </div>
+       <div class="p-2 bg-gray-800 flex items-center gap-2">
+         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
+         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
+       </div>
+     </div>
+
+     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
+       AI
+     </button>
+   </div>
+
+   <style>
+     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
+     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
+   </style>
+
+   <script>
+     (function(){
+       const toggle = document.getElementById('chatToggle');
+       const win = document.getElementById('chatWindow');
+       const msgs = document.getElementById('chatMessages');
+       const input = document.getElementById('chatInput');
+       const send = document.getElementById('chatSend');
+       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+
+       function appendMessage(text, cls){
+         const el = document.createElement('div');
+         el.className = cls === 'user' ? 'user' : 'bot';
+         el.textContent = text;
+         msgs.appendChild(el);
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       // toggle e mensagem inicial
+       toggle.addEventListener('click', () => {
+         const isHidden = win.classList.contains('hidden');
+         if (isHidden) {
+           win.classList.remove('hidden');
+           if (!win.dataset.initialized) {
+             appendMessage('Olá! Precisa de ajuda?', 'bot');
+             win.dataset.initialized = 'true';
+             setTimeout(() => input.focus(), 200);
+           }
+         } else {
+           win.classList.add('hidden');
+         }
+       });
+
+       async function sendMessage(){
+         const v = input.value.trim();
+         if (!v) return;
+         appendMessage(v, 'user');
+         input.value = '';
+         appendMessage('...', 'bot'); // indicador de typing
+         const typing = msgs.lastChild;
+         try {
+           const resp = await fetch(SERVER + '/chat', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json' },
+             body: JSON.stringify({ message: v })
+           });
+           const data = await resp.json();
+           typing.textContent = data.reply || 'Sem resposta.';
+           typing.className = 'bot';
+         } catch (e) {
+           typing.textContent = 'Erro ao conectar ao servidor.';
+           typing.className = 'bot';
+         }
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       send.addEventListener('click', sendMessage);
+       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+     })();
+   </script>
+  </div>
+
+</body>
+</html>

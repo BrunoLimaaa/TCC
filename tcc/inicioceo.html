@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>High Metas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap"/>
+    <link rel="stylesheet" href="./inicioceo.css"/>
+    <script src="./inicioceo.js"></script>
+</head>
+<body class="bg-white min-h-screen flex flex-col">
+    <header class="flex justify-between items-center px-6 py-3 bg-white border-b border-gray-300">
+        <div class="flex items-center space-x-2">
+            <span class="font-orbitron text-3xl font-bold text-black select-none"><img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
+            <span class="text-lg font-normal text-black select-none">INICIO</span>
+        </div>
+        <div class="flex items-center space-x-6">
+            <button aria-label="Notificações" class="text-gray-700 text-xl">
+
+            </button>
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-circle text-black text-3xl"></i>
+                </div>
+                <div class="flex flex-col text-black text-xs font-normal leading-tight">
+                    <span class="uppercase tracking-wide">NOME</span>
+                    <span>CEO</span>
+                    <div class="border-b border-black w-16 mt-0.5"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex flex-1 flex-col md:flex-row">
+        <nav class="sidebar w-full md:w-56 flex flex-col justify-between p-4">
+            <ul class="menu">
+                <li>
+                    <a class="active flex items-center space-x-2 rounded-lg px-3 py-2 text-gray-800 text-sm font-normal" href="#" onclick="redirect('inicioceo.html')">
+                        <i class="fas fa-home text-base"></i>
+                        INICIO
+                    </a>
+                </li>
+                <li>
+                    <a class="flex items-center space-x-2 text-gray-800 text-sm font-normal" href="#" onclick="redirect('configceo.html')">
+                        <i class="fas fa-cog text-base"></i>
+                        CONFIGURAÇÕES
+                    </a>
+                </li>
+                <li>
+                    <a class="flex items-center space-x-2 text-gray-800 text-sm font-normal" href="#" onclick="redirect('gerenciamentoconta.html')">
+                        <i class="fas fa-users text-base"></i>
+                        GERENCIAMENTO DE CONTA
+                    </a>
+                </li>
+                <li>
+                    <a class="flex items-center space-x-2 text-gray-800 text-sm font-normal" href="#" onclick="redirect('gerenciamentometaseokrs.html')">
+                        <i class="fas fa-bullseye text-base"></i>
+                        GERENCIAMENTO DE METAS E OKR'S
+                    </a>
+                </li>
+            </ul>
+            <button class="logout-btn flex items-center justify-center space-x-2 bg-[#7f9a8f] text-white text-sm font-normal rounded-md py-2 px-4 w-28 self-start">
+                <span>SAIR</span>
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </nav>
+
+        <section class="flex flex-1 p-6 space-x-0 md:space-x-6 flex-col md:flex-row">
+            <div class="flex flex-col space-y-6 w-full md:w-1/2">
+                <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)]">
+                    <h2 class="text-black text-xl font-orbitron mb-3 leading-tight">
+                        BEM-VINDO A<br/>HIGH METAS!
+                    </h2>
+                    <p class="text-black text-xs font-normal mb-6 leading-tight">
+                        ACESSE AS PLATAFORMAS PARA<br/>
+                        SE COMUNICAR COM SUA<br/>
+                        EMPRESA!
+                    </p>
+                    <div class="flex space-x-6 text-3xl text-blue-600">
+                        <button onclick="redirect('https://teams.microsoft.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logoteams.png" alt="Ícone Microsoft Teams" class="w-8 h-8"/></button>
+                        <button onclick="redirect('https://web.whatsapp.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logowpp.png" alt="Ícone WhatsApp" class="w-8 h-8"/></button>
+                        <button onclick="redirect('https://discord.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logodc.png" alt="Ícone Discord" class="w-8 h-8"/></button>
+                    </div>
+                </div>
+                <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)]">
+                    <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4">
+                        GERENCIAR CONTAS
+                    </h3>
+                    <p class="text-[#3a6a3a] text-sm font-normal mb-6 leading-relaxed">
+                        CLIQUE EM ACESSAR<br/>
+                        PARA GERENCIAR AS<br/>
+                        CONTAS.
+                    </p>
+                    <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8">
+                        ACESSAR
+                    </button>
+                </div>
+            </div>
+            <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)] w-full md:w-1/2 border-l border-[#3a6a3a] mt-6 md:mt-0">
+                <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4">
+                    GERENCIAR<br/>METAS E OKRS
+                </h3>
+                <img src="https://placehold.co/300x120/png?text=OKR+Diagram" alt="Diagrama OKR" class="mb-6"/>
+                <p class="text-[#3a6a3a] text-sm font-normal leading-relaxed mb-6">
+                    CLIQUE EM "ACESSAR" PARA GERENCIAR<br/>
+                    AS METAS E OKR'S DOS FUNCIONARIOS
+                </p>
+                <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8">
+                    ACESSAR
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div class="fixed bottom-2 right-2 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-xs font-bold select-none">
+        AI
+    </div>
+    </div>
+   <!-- Bottom right AI icon -->
+   <div class="fixed bottom-4 right-4 z-50 flex items-end">
+     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
+       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
+         <!-- mensagens inseridas aqui -->
+       </div>
+       <div class="p-2 bg-gray-800 flex items-center gap-2">
+         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
+         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
+       </div>
+     </div>
+
+     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
+       AI
+     </button>
+   </div>
+
+   <style>
+     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
+     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
+   </style>
+
+   <script>
+     (function(){
+       const toggle = document.getElementById('chatToggle');
+       const win = document.getElementById('chatWindow');
+       const msgs = document.getElementById('chatMessages');
+       const input = document.getElementById('chatInput');
+       const send = document.getElementById('chatSend');
+       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+
+       function appendMessage(text, cls){
+         const el = document.createElement('div');
+         el.className = cls === 'user' ? 'user' : 'bot';
+         el.textContent = text;
+         msgs.appendChild(el);
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       // toggle e mensagem inicial
+       toggle.addEventListener('click', () => {
+         const isHidden = win.classList.contains('hidden');
+         if (isHidden) {
+           win.classList.remove('hidden');
+           if (!win.dataset.initialized) {
+             appendMessage('Olá! Precisa de ajuda?', 'bot');
+             win.dataset.initialized = 'true';
+             setTimeout(() => input.focus(), 200);
+           }
+         } else {
+           win.classList.add('hidden');
+         }
+       });
+
+       async function sendMessage(){
+         const v = input.value.trim();
+         if (!v) return;
+         appendMessage(v, 'user');
+         input.value = '';
+         appendMessage('...', 'bot'); // indicador de typing
+         const typing = msgs.lastChild;
+         try {
+           const resp = await fetch(SERVER + '/chat', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json' },
+             body: JSON.stringify({ message: v })
+           });
+           const data = await resp.json();
+           typing.textContent = data.reply || 'Sem resposta.';
+           typing.className = 'bot';
+         } catch (e) {
+           typing.textContent = 'Erro ao conectar ao servidor.';
+           typing.className = 'bot';
+         }
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       send.addEventListener('click', sendMessage);
+       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+     })();
+   </script>
+  </div>
+    <script>
+function redirect(url) {
+    window.location.href = url;
+}
+</script>
+
+</body>
+</html>

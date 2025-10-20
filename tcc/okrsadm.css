@@ -1,0 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron&display=swap");
+
+body {
+  font-family: 'Georgia', serif;
+}
+
+.logo-m {
+  font-family: "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 1.875rem; /* 3xl no Tailwind /
+  line-height: 1; / leading-none no Tailwind */
+}

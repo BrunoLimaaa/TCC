@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema Completo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-sm">
+    <h1 class="text-2xl font-bold text-center mb-4">Sistema</h1>
+    <div id="mensagem" class="text-center text-sm text-red-500 mb-2"></div>
+
+    <!-- Cadastro -->
+    <div id="cadastro">
+      <h2 class="text-xl font-semibold mb-2">Cadastro</h2>
+      <input id="nome" type="text" placeholder="Nome" class="border w-full p-2 mb-2 rounded">
+      <input id="email" type="email" placeholder="Email (apenas Gmail)" class="border w-full p-2 mb-2 rounded">
+      <input id="senha" type="password" placeholder="Senha" class="border w-full p-2 mb-2 rounded">
+      <input id="confirmacao_senha" type="password" placeholder="Confirme a senha" class="border w-full p-2 mb-2 rounded">
+      <button type="button" onclick="cadastrar()" class="bg-blue-600 text-white p-2 w-full rounded hover:bg-blue-700">Cadastrar</button>
+    </div>
+
+    <!-- Confirmar -->
+    <div id="confirmar" class="hidden mt-4">
+      <h2 class="text-xl font-semibold mb-2">Confirmar Conta</h2>
+      <input id="email_confirmar" type="email" placeholder="Email (Gmail)" class="border w-full p-2 mb-2 rounded">
+      <input id="codigo_confirmacao" type="text" placeholder="Código" class="border w-full p-2 mb-2 rounded">
+      <button type="button" onclick="confirmarConta()" class="bg-green-600 text-white p-2 w-full rounded hover:bg-green-700">Confirmar</button>
+      <button type="button" onclick="reenviarCodigo()" class="bg-yellow-500 text-white p-2 w-full rounded hover:bg-yellow-600 mt-2">Reenviar Código</button>
+    </div>
+
+    <!-- Login -->
+    <div id="login" class="hidden mt-4">
+      <h2 class="text-xl font-semibold mb-2">Login</h2>
+      <input id="email_login" type="email" placeholder="Email" class="border w-full p-2 mb-2 rounded">
+      <input id="senha_login" type="password" placeholder="Senha" class="border w-full p-2 mb-2 rounded">
+      <button type="button" onclick="logar()" class="bg-purple-600 text-white p-2 w-full rounded hover:bg-purple-700">Entrar</button>
+    </div>
+
+    <div class="text-center mt-4">
+      <button type="button" onclick="mostrarLogin()" class="text-blue-500 text-sm">Já tem conta? Fazer login</button><br>
+      <button type="button" onclick="mostrarCadastro()" class="text-blue-500 text-sm">Criar nova conta</button><br>
+      <button type="button" onclick="mostrarConfirmar()" class="text-blue-500 text-sm">Confirmar conta</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:4000";
+
+
+    function mostrarLogin(){
+      document.getElementById('login').classList.remove('hidden');
+      document.getElementById('cadastro').classList.add('hidden');
+      document.getElementById('confirmar').classList.add('hidden');
+    }
+    function mostrarCadastro(){
+      document.getElementById('cadastro').classList.remove('hidden');
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('confirmar').classList.add('hidden');
+    }
+    function mostrarConfirmar(){
+      document.getElementById('confirmar').classList.remove('hidden');
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('cadastro').classList.add('hidden');
+    }
+
+    async function cadastrar(){
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+      const confirmacao_senha = document.getElementById('confirmacao_senha').value.trim();
+
+      if(!nome || !email || !senha || !confirmacao_senha){
+        document.getElementById('mensagem').textContent = "⚠️ Preencha todos os campos!";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/register`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ nome, email, senha, confirmacao_senha })
+        });
+        const data = await res.json();
+        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
+      } catch {
+        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+      }
+    }
+
+    async function confirmarConta(){
+      const email = document.getElementById('email_confirmar').value.trim();
+      const codigo = document.getElementById('codigo_confirmacao').value.trim();
+
+      try {
+        const res = await fetch(`${API_URL}/confirmar`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ email, codigo })
+        });
+        const data = await res.json();
+        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
+      } catch {
+        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+      }
+    }
+
+    async function reenviarCodigo(){
+      const email = document.getElementById('email_confirmar').value.trim();
+      if (!email) {
+        document.getElementById('mensagem').textContent = "⚠️ Digite seu email!";
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/reenviar-codigo`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
+      } catch {
+        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+      }
+    }
+
+    async function logar(){
+      const email = document.getElementById('email_login').value.trim();
+      const senha = document.getElementById('senha_login').value.trim();
+
+      if(!email || !senha){
+        document.getElementById('mensagem').textContent = "⚠️ Preencha email e senha!";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ email, senha })
+        });
+        const data = await res.json();
+        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
+        if (res.ok && !data.erro) {
+          localStorage.setItem("token", data.token);
+          window.location.href = "inicioadm.html";
+        }
+      } catch {
+        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+      }
+    }
+  </script>
+</body>
+</html>

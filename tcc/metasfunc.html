@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Metas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+    <link rel="stylesheet" href="./metasfunc.css"/>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <span class="logo"><img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
+            <span class="page-title">METAS</span>
+        </div>
+        <button class="notification-btn" aria-label="Notificações">
+        </button>
+    </header>
+
+    <main class="main-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <ul>
+                <li><i class="fas fa-home" ></i><button onclick="redirect('iniciofunc.html')">INICIO</button></li>
+                <li><i class="fas fa-cog"></i><button onclick="redirect('configfunc.html')">CONFIGURAÇÕES</button></li>
+                <li><a href="#"><i class="fas fa-chart-line"></i><button onclick="redirect('metasfunc.html')">METAS</button></a></li>
+                <li><i class="fas fa-project-diagram"></i><button onclick="redirect('okrsfunc.html')">OKR'S</button></li>
+            </ul>
+            <button class="logout"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
+        </nav>
+
+        <!-- Content -->
+        <section class="content">
+            <!-- Stats Cards -->
+            <div class="stats-cards">
+                <div class="card metas-mensais">
+                    <p>METAS MENSAIS:</p>
+                    <p>R$ 2.000,00</p>
+                </div>
+                <div class="card percentual">
+                    <p>PORCENTUAL ATINGIDO:</p>
+                    <p>15%</p>
+                </div>
+                <div class="card upload">
+                    CLIQUE AQUI E<br/>ARRASTE SEU<br/>ARQUIVO .CSV
+                </div>
+            </div>
+
+            <!-- Graphs -->
+            <div class="graphs">
+                <div class="graph pie-chart">
+                    <img src="https://placehold.co/300x260/png?text=Gráfico+Pizza+Calça+Chinelo+Camisa" alt="Gráfico pizza"/>
+                </div>
+                <div class="graph-right">
+                    <div class="graph-line">
+                        <img src="https://placehold.co/300x130/png?text=Gráfico+de+linhas+com+eixos+e+três+linhas+coloridas" alt="Gráfico de linhas"/>
+                    </div>
+                    <div class="graph-bar">
+                        <img src="https://placehold.co/300x120/png?text=Gráfico+de+colunas+amarelas+com+eixos" alt="Gráfico de colunas"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+<script src="metasfunc.js"></script>
+<script>
+function redirect(url) {
+  window.location.href = url;
+}
+</script>
+
+</body>
+</html>

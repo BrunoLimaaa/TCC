@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gerenciamento de Metas e OKR's</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <style>
+    .sidebar {
+      background-color: #b7c6bb;
+      width: 250px;
+      transition: all 0.3s;
+    }
+    
+    .border-main {
+      border-color: #e5e7eb;
+    }
+    
+    .border-b-main {
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .border-r-main {
+      border-right: 1px solid #e5e7eb;
+    }
+    
+    .px-main, .p-main {
+      padding: 1rem;
+    }
+    
+    .py-main {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+    
+    .w-users {
+      width: 300px;
+    }
+    
+    .w-files {
+      width: 350px;
+    }
+    
+    .input-search {
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      padding: 0.5rem 1rem;
+      width: 100%;
+    }
+    
+    .btn-search {
+      background: #4f46e5;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0.375rem 0.375rem 0;
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+    }
+    
+    .user-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .user-item:hover {
+      background-color: #f3f4f6;
+    }
+    
+    .user-img {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      margin-right: 0.75rem;
+    }
+    
+    .user-name {
+      font-weight: 600;
+    }
+    
+    .user-role {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    
+    .btn-add-okr {
+      background: #10b981;
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-add-okr:hover {
+      background: #059669;
+    }
+    
+    .btn-add-circle {
+      width: 2rem;
+      height: 2rem;
+      background: white;
+      color: #10b981;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .okr-item {
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .okr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .okr-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    
+    .btn-trash {
+      color: #ef4444;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+    
+    .meta-box {
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      min-width: 150px;
+      position: relative;
+    }
+    
+    .meta-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+    
+    .btn-edit-meta {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      color: #6b7280;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .btn-create-chart {
+      background: #3b82f6;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-create-chart:hover {
+      background: #2563eb;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 1.5rem;
+      background: #e5e7eb;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: #10b981;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+    
+    .files-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .file-actions {
+      display: flex;
+      align-items: center;
+    }
+    
+    .btn-download {
+      background: #3b82f6;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-download:hover {
+      background: #2563eb;
+    }
+    
+    .logout {
+      background: #6a8a74;
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .logout:hover {
+      background: #5a7a64;
+    }
+    
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .sidebar ul li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .sidebar ul li button {
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+    }
+    
+    .sidebar ul li button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .sidebar ul li button.active {
+      background: rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+    }
+    
+    .sidebar ul li button i {
+      margin-right: 0.75rem;
+      width: 1.25rem;
+    }
+
+    /* Estilos para o conteúdo do CSV */
+    .csv-content-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .csv-content-box {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      max-width: 90vw;
+      max-height: 80vh;
+      width: 800px;
+      overflow: auto;
+    }
+
+    .csv-content-pre {
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.875rem;
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 0.375rem;
+      border: 1px solid #e5e7eb;
+      max-height: 400px;
+      overflow: auto;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-white text-black">
+  <header class="bg-gray-800 text-white p-4 flex items-center">
+    <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="" width="50" height="50">
+    <p class="ml-4 text-xl font-bold">Gerenciamento de Metas e OKR</p>
+  </header>
+  
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="sidebar flex flex-col p-4">
+    <ul>
+      <li><button type="button" onclick="redirect('inicioceo.html')"><i class="fas fa-home"></i> INICIO</button></li>
+      <li><button type="button" onclick="redirect('configceo.html')"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
+      <li><button type="button" onclick="redirect('gerenciamentoconta.html')"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
+      <li><button type="button" onclick="redirect('gerenciamentometaseokrs.html')" class="active"><i class="fas fa-bullseye"></i> GERENCIAMENTO DE METAS E OKR'S</button></li>
+    </ul>
+    <button type="button" class="logout"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
+  </aside>
+
+  <!-- Conteúdo principal -->
+  <main class="flex-1 flex flex-col">
+    <header class="flex items-center justify-between px-6 py-4 border-b">
+      <form class="flex items-center w-full max-w-md mx-auto relative" id="searchForm">
+        <input aria-label="Pesquisar" class="input-search" placeholder="Pesquise pela pessoa" type="search"/>
+        <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+      </form>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+      <!-- Lista lateral -->
+      <section class="w-users border-r p-4 space-y-4 overflow-y-auto">
+        <div class="user-item">
+          <img class="user-img" src="https://placehold.co/32x32/png?text=User+1" alt="User"/>
+          <div class="user-text">
+            <p class="user-name">Elisvaldo Jesuino</p>
+            <p class="user-role">Funcionário</p>
+          </div>
+        </div>
+        <div class="user-item">
+          <img class="user-img" src="https://placehold.co/32x32/png?text=User+2" alt="User"/>
+          <div class="user-text">
+            <p class="user-name">Silvana da Silva</p>
+            <p class="user-role">Funcionário</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel central -->
+      <section class="flex-1 flex flex-col p-6 overflow-y-auto border-r">
+        <h2 class="section-title">OKR'S</h2>
+        <button type="button" class="btn-add-okr flex items-center space-x-3 mb-3 w-full max-w-md" id="addOkrBtn">
+          <div class="btn-add-circle"><i class="fas fa-plus text-[18px]"></i></div>
+          <span>ADICIONAR OKR</span>
+        </button>
+
+        <div class="space-y-2 max-w-md" id="okrList">
+          <div class="okr-item">
+            <div class="okr-header">
+              <span>OBJETIVO: COMUNICAÇÃO</span>
+              <button type="button" class="btn-trash"><i class="fas fa-trash-alt"></i></button>
+            </div>
+            <div class="okr-footer">
+              <span>2 Resultados Chaves</span>
+              <span>Aberto <i class="fas fa-chevron-down"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-title mt-6">METAS E GRÁFICOS</h3>
+
+        <div class="flex flex-wrap gap-4 max-w-4xl items-center">
+          <div class="meta-box">
+            <p>META DE CSVs:</p>
+            <p class="meta-value" id="metaValue">10</p>
+            <button type="button" class="btn-edit-meta" id="editMetaBtn"><i class="fas fa-pen"></i></button>
+          </div>
+
+          <div class="meta-box">
+            <p>PORCENTUAL ATINGIDO:</p>
+            <p class="meta-value" id="percentValue">0%</p>
+          </div>
+
+          <button type="button" id="createChartBtn" class="btn-create-chart">CRIAR GRÁFICO</button>
+        </div>
+
+        <!-- Barra de progresso -->
+        <div class="w-full max-w-4xl mt-4">
+          <div class="progress-bar">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+          <p class="text-sm text-gray-600 mt-1" id="progressLabel">Progresso: 0% (0/10 arquivos)</p>
+        </div>
+
+        <!-- Conteúdo do CSV -->
+        <div id="csvContentArea" class="hidden w-full max-w-4xl mt-6">
+          <div class="bg-gray-100 rounded-lg p-4 border">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-bold text-lg"><i class="fas fa-file-csv"></i> Conteúdo do Último CSV</h4>
+              <button id="closeCsvContent" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="bg-white p-3 rounded border max-h-60 overflow-auto">
+              <pre id="csvContentText" class="whitespace-pre-wrap text-sm font-mono"></pre>
+            </div>
+            <div class="mt-2 text-sm text-gray-600 flex justify-between">
+              <span id="csvContentInfo"></span>
+              <button id="copyCsvContent" class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700">
+                <i class="fas fa-copy"></i> Copiar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipos de gráficos -->
+        <div class="mt-6 bg-gray-100 p-3 rounded-lg max-w-4xl">
+          <h3 class="font-bold text-lg mb-2"><i class="fas fa-chart-bar"></i> Tipos de Gráficos</h3>
+          <div class="flex flex-wrap gap-4">
+            <label><input type="checkbox" class="chart-type" value="bar" checked> Barras</label>
+            <label><input type="checkbox" class="chart-type" value="pie" checked> Pizza</label>
+            <label><input type="checkbox" class="chart-type" value="line"> Linha</label>
+            <label><input type="checkbox" class="chart-type" value="radar"> Radar</label>
+            <label><input type="checkbox" class="chart-type" value="doughnut"> Rosca</label>
+          </div>
+        </div>
+
+        <div id="chartsArea" class="flex flex-wrap gap-4 mt-4 max-w-4xl"></div>
+      </section>
+
+      <!-- Área lateral: arquivos CSV -->
+      <aside class="w-files p-6 space-y-3">
+        <div class="files-header">
+          <span>ARQUIVOS</span>
+          <span>.CSV</span>
+        </div>
+
+        <div id="csvArea" class="space-y-2">
+          <!-- Os arquivos serão carregados dinamicamente aqui -->
+        </div>
+
+        <button type="button" id="addCsvBtn" class="mt-3 bg-green-600 text-white py-2 px-3 rounded-lg hover:bg-green-700 transition-all">
+          <i class="fas fa-plus"></i> Adicionar mais arquivos CSV
+        </button>
+        
+        <button type="button" id="refreshBtn" class="mt-2 bg-blue-600 text-white py-2 px-3 rounded-lg hover:bg-blue-700 transition-all">
+          <i class="fas fa-sync-alt"></i> Atualizar Lista
+        </button>
+        
+        <!-- Botão de debug -->
+        <button type="button" id="debugBtn" class="mt-2 bg-gray-600 text-white py-2 px-3 rounded-lg hover:bg-gray-700 transition-all text-xs">
+          <i class="fas fa-bug"></i> Debug
+        </button>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+const sidebar = document.querySelector('.sidebar');
+const sairBtn = document.querySelector('.logout');
+let csvFiles = [];
+let csvCount = 1;
+let okrCount = 0;
+
+// Aplica cor do tema
+function applyThemeColor() {
+  const color = localStorage.getItem('themeColor') || '#b7c6bb';
+  if(sidebar) sidebar.style.backgroundColor = color;
+  if(sairBtn) sairBtn.style.backgroundColor = '#6a8a74';
+}
+
+// Redirecionamento
+function redirect(url){ window.location.href=url; }
+
+// Pesquisa simulada
+const searchForm = document.getElementById("searchForm");
+if(searchForm){
+  searchForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    mostrarMensagem("🔍 Pesquisa simulada!");
+  });
+}
+
+// Função para fazer upload real do CSV para o backend
+function fazerUploadCSV(fileData) {
+  console.log("📤 Fazendo upload do arquivo:", fileData.name);
+  
+  mostrarMensagem(`⏳ Enviando arquivo: ${fileData.name}...`, false);
+  
+  const formData = new FormData();
+  formData.append("arquivo", fileData.file);
+
+  fetch("http://localhost:4000/upload-csv", {
+    method: "POST",
+    body: formData
+  })
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`Erro HTTP: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log("✅ Resposta do servidor:", data);
+    
+    if (data.erro) {
+      mostrarMensagem(`❌ Erro: ${data.erro}`, true);
+      clearCsv(fileData.id, fileData.nameSpan.id);
+    } else {
+      mostrarMensagem(`✅ ${fileData.name} enviado com sucesso!`);
+      
+      // Mostra o conteúdo do CSV automaticamente
+      if (data.conteudo) {
+        const nomeOriginal = data.nomeOriginal || fileData.name;
+        mostrarConteudoCSV(nomeOriginal, data.conteudo);
+      }
+      
+      setTimeout(() => {
+        buscarCSVsDoBanco();
+      }, 500);
+    }
+  })
+  .catch(error => {
+    console.error("❌ Erro no upload:", error);
+    mostrarMensagem(`❌ Falha no envio: ${error.message}`, true);
+    clearCsv(fileData.id, fileData.nameSpan.id);
+  });
+}
+
+// Função para mostrar conteúdo do CSV na interface
+function mostrarConteudoCSV(nomeArquivo, conteudo) {
+  const contentArea = document.getElementById("csvContentArea");
+  const contentText = document.getElementById("csvContentText");
+  const contentInfo = document.getElementById("csvContentInfo");
+  
+  contentText.textContent = conteudo;
+  contentInfo.textContent = `Arquivo: ${nomeArquivo} | Caracteres: ${conteudo.length}`;
+  contentArea.classList.remove("hidden");
+  
+  // Botão fechar
+  document.getElementById("closeCsvContent").onclick = () => {
+    contentArea.classList.add("hidden");
+  };
+  
+  // Botão copiar
+  document.getElementById("copyCsvContent").onclick = () => {
+    navigator.clipboard.writeText(conteudo).then(() => {
+      mostrarMensagem("✅ Conteúdo copiado para a área de transferência!");
+    }).catch(err => {
+      console.error("Erro ao copiar:", err);
+      mostrarMensagem("❌ Erro ao copiar conteúdo", true);
+    });
+  };
+}
+
+// Configura input de CSV
+function setupCsvInput(inputId, nameId){
+  const input = document.getElementById(inputId);
+  const nameSpan = document.getElementById(nameId);
+  if(!input) return;
+
+  input.addEventListener("change", function(){
+    if(this.files.length > 0){
+      const file = this.files[0];
+      
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        mostrarMensagem("⚠️ Por favor, selecione apenas arquivos CSV!", true);
+        this.value = "";
+        return;
+      }
+      
+      nameSpan.textContent = file.name;
+      
+      const fileData = {
+        id: inputId,
+        file: file,
+        name: file.name,
+        nameSpan: nameSpan
+      };
+      
+      csvFiles = csvFiles.filter(f => f.id !== inputId);
+      csvFiles.push(fileData);
+      
+      fazerUploadCSV(fileData);
+      
+    } else {
+      csvFiles = csvFiles.filter(f => f.id !== inputId);
+      nameSpan.textContent = "";
+      atualizarPercentual();
+    }
+  });
+}
+
+// Função para buscar e exibir CSVs do banco
+function buscarCSVsDoBanco() {
+  console.log("🔄 Buscando CSVs do banco...");
+  
+  fetch("http://localhost:4000/listar-csv")
+    .then(response => {
+      if (!response.ok) throw new Error('Erro ao buscar CSVs');
+      return response.json();
+    })
+    .then(csvs => {
+      console.log("📊 CSVs no banco:", csvs);
+      
+      if (Array.isArray(csvs) && csvs.length > 0) {
+        csvCount = csvs.length;
+        mostrarMensagem(`📊 ${csvs.length} arquivo(s) CSV carregado(s) do banco`);
+        atualizarProgressoBackend(csvs.length);
+        atualizarInterfaceComCSVs(csvs);
+      } else {
+        console.log("ℹ️ Nenhum CSV encontrado no banco");
+        document.getElementById("csvArea").innerHTML = "<p class='text-gray-500 text-sm'>Nenhum arquivo CSV encontrado</p>";
+      }
+    })
+    .catch(error => {
+      console.error("❌ Erro ao buscar CSVs do banco:", error.message);
+      mostrarMensagem("❌ Erro ao carregar arquivos do banco", true);
+    });
+}
+
+// Função para atualizar a interface com os CSVs do banco
+function atualizarInterfaceComCSVs(csvs) {
+  const csvArea = document.getElementById("csvArea");
+  csvArea.innerHTML = "";
+  
+  if (csvs.length === 0) {
+    csvArea.innerHTML = "<p class='text-gray-500 text-sm'>Nenhum arquivo CSV encontrado</p>";
+    return;
+  }
+  
+  csvs.forEach((csv, index) => {
+    const fileNumber = index + 1;
+    const inputId = `fileInput${fileNumber}`;
+    const nameId = `fileName${fileNumber}`;
+    
+    const fileItem = document.createElement("div");
+    fileItem.className = "file-item flex flex-col space-y-2 p-3";
+    fileItem.setAttribute("data-csv-id", csv.id);
+    
+    const label = document.createElement("span");
+    label.textContent = `${fileNumber}TESTE.CSV`;
+    label.className = "font-medium";
+    
+    const actions = document.createElement("div");
+    actions.className = "file-actions flex flex-col space-y-2";
+    
+    const input = document.createElement("input");
+    input.type = "file";
+    input.id = inputId;
+    input.style.display = "none";
+    input.accept = ".csv";
+    
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-download";
+    button.innerHTML = `<i class="fas fa-download"></i> Escolher Arquivo`;
+    button.onclick = () => input.click();
+    
+    const nameSpan = document.createElement("span");
+    nameSpan.id = nameId;
+    nameSpan.className = "text-sm text-gray-600";
+    // Mostra apenas o nome original (remove o timestamp)
+    const nomeOriginal = csv.nome.includes('_') ? csv.nome.split('_').slice(1).join('_') : csv.nome;
+    nameSpan.textContent = nomeOriginal;
+    
+    // Botão para visualizar conteúdo
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "bg-purple-600 text-white py-1 px-2 rounded text-xs hover:bg-purple-700 transition-all";
+    viewButton.innerHTML = `<i class="fas fa-eye"></i> Ver Conteúdo`;
+    viewButton.onclick = () => visualizarConteudoCSV(csv.id, nomeOriginal);
+    
+    const infoSpan = document.createElement("span");
+    infoSpan.className = "text-xs text-gray-400";
+    infoSpan.textContent = `ID: ${csv.id} | ${new Date(csv.data_upload).toLocaleString()}`;
+    
+    actions.append(input, button, nameSpan, viewButton, infoSpan);
+    
+    const trash = document.createElement("button");
+    trash.type = "button";
+    trash.className = "btn-trash self-start";
+    trash.innerHTML = `<i class="fas fa-trash-alt"></i>`;
+    trash.onclick = () => excluirCSV(csv.id, csv.nome);
+    trash.title = "Excluir arquivo";
+    
+    fileItem.append(label, actions, trash);
+    csvArea.appendChild(fileItem);
+    
+    setupCsvInput(inputId, nameId);
+  });
+}
+
+// Função para visualizar o conteúdo do CSV
+function visualizarConteudoCSV(id, nomeArquivo) {
+  fetch(`http://localhost:4000/csv-conteudo/${id}`)
+    .then(response => {
+      if (!response.ok) throw new Error('Erro ao buscar conteúdo');
+      return response.json();
+    })
+    .then(data => {
+      // Cria modal para exibir conteúdo
+      const modal = document.createElement("div");
+      modal.className = "csv-content-modal";
+      modal.innerHTML = `
+        <div class="csv-content-box">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold">Conteúdo do CSV: ${nomeArquivo}</h3>
+            <button onclick="this.closest('.csv-content-modal').remove()" class="text-gray-500 hover:text-gray-700 text-xl">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="mb-4">
+            <pre class="csv-content-pre">${data.conteudo}</pre>
+          </div>
+          <div class="flex justify-between items-center text-sm text-gray-600">
+            <span>Total de caracteres: ${data.conteudo.length}</span>
+            <span>ID: ${id}</span>
+          </div>
+          <div class="mt-4 flex justify-end space-x-2">
+            <button onclick="copiarConteudo('${data.conteudo.replace(/'/g, "\\'")}')" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+              <i class="fas fa-copy"></i> Copiar
+            </button>
+            <button onclick="this.closest('.csv-content-modal').remove()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+              Fechar
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    })
+    .catch(error => {
+      console.error("❌ Erro ao carregar conteúdo:", error);
+      mostrarMensagem("❌ Erro ao carregar conteúdo do arquivo", true);
+    });
+}
+
+// Função para copiar conteúdo
+function copiarConteudo(conteudo) {
+  navigator.clipboard.writeText(conteudo).then(() => {
+    mostrarMensagem("✅ Conteúdo copiado para a área de transferência!");
+  }).catch(err => {
+    console.error("Erro ao copiar:", err);
+    mostrarMensagem("❌ Erro ao copiar conteúdo", true);
+  });
+}
+
+// Função para excluir CSV do banco
+function excluirCSV(id, nome) {
+  if (!confirm(`Tem certeza que deseja excluir o arquivo "${nome}"?`)) {
+    return;
+  }
+  
+  fetch("http://localhost:4000/delete-csv", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: nome })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.erro) {
+      mostrarMensagem(`❌ Erro ao excluir: ${data.erro}`, true);
+    } else {
+      mostrarMensagem("✅ Arquivo excluído com sucesso!");
+      const fileItem = document.querySelector(`[data-csv-id="${id}"]`);
+      if (fileItem) {
+        fileItem.remove();
+      }
+      buscarCSVsDoBanco();
+    }
+  })
+  .catch(error => {
+    console.error("Erro na exclusão:", error);
+    mostrarMensagem("❌ Erro ao excluir arquivo", true);
+  });
+}
+
+// Adicionar novos CSVs
+document.getElementById("addCsvBtn").addEventListener("click", ()=>{
+  if(csvCount >= 10) return mostrarMensagem("⚠️ Limite máximo de 10 arquivos atingido!", true);
+  csvCount++;
+
+  const csvArea = document.getElementById("csvArea");
+  const fileItem = document.createElement("div");
+  fileItem.className = "file-item flex flex-col space-y-2 p-3";
+
+  const label = document.createElement("span");
+  label.textContent = `${csvCount}TESTE.CSV`;
+  label.className = "font-medium";
+
+  const actions = document.createElement("div");
+  actions.className = "file-actions flex flex-col space-y-2";
+
+  const input = document.createElement("input");
+  const inputId = `fileInput${csvCount}`;
+  const nameId = `fileName${csvCount}`;
+  input.type = "file"; 
+  input.id = inputId; 
+  input.style.display = "none"; 
+  input.accept = ".csv";
+
+  const button = document.createElement("button");
+  button.type = "button"; 
+  button.className = "btn-download";
+  button.innerHTML = `<i class="fas fa-download"></i> Escolher Arquivo`;
+  button.onclick = () => input.click();
+
+  const nameSpan = document.createElement("span");
+  nameSpan.id = nameId; 
+  nameSpan.className = "text-sm text-gray-600";
+
+  actions.append(input, button, nameSpan);
+
+  const trash = document.createElement("button");
+  trash.type = "button"; 
+  trash.className = "btn-trash self-start";
+  trash.innerHTML = `<i class="fas fa-trash-alt"></i>`;
+  trash.onclick = () => { 
+    fileItem.remove(); 
+    clearCsv(inputId,nameId); 
+  };
+
+  fileItem.append(label, actions, trash);
+  csvArea.appendChild(fileItem);
+
+  setupCsvInput(inputId, nameId);
+});
+
+// Função para adicionar OKR
+function adicionarOKR() {
+  const metaElement = document.getElementById("metaValue");
+  const metaTotal = parseFloat(metaElement.textContent) || 10;
+  
+  if (metaTotal <= 1) {
+    mostrarMensagem("⚠️ Meta deve ser maior que 1 para criar OKRs!", true);
+    return;
+  }
+  
+  const meta1 = Math.floor(metaTotal / 2);
+  const meta2 = Math.ceil(metaTotal / 2);
+  
+  okrCount++;
+  
+  const okrList = document.getElementById("okrList");
+  const novoOkr = document.createElement("div");
+  novoOkr.className = "okr-item";
+  novoOkr.innerHTML = `
+    <div class="okr-header">
+      <span>OKR ${okrCount}: DIVISÃO DA META ORIGINAL</span>
+      <button type="button" class="btn-trash" onclick="removerOKR(this)"><i class="fas fa-trash-alt"></i></button>
+    </div>
+    <div class="okr-footer">
+      <span>Meta 1: ${meta1} CSVs | Meta 2: ${meta2} CSVs</span>
+      <span>Aberto <i class="fas fa-chevron-down"></i></span>
+    </div>
+  `;
+  
+  okrList.appendChild(novoOkr);
+  mostrarMensagem(`✅ OKR criado! Meta dividida em: ${meta1} e ${meta2} CSVs`);
+}
+
+// Função para remover OKR
+function removerOKR(botao) {
+  const okrItem = botao.closest('.okr-item');
+  okrItem.remove();
+  mostrarMensagem("🗑️ OKR removido!");
+}
+
+// Limpa CSV
+function clearCsv(inputId,nameId){
+  const input = document.getElementById(inputId);
+  const nameSpan = document.getElementById(nameId);
+  
+  if (input) input.value = "";
+  if (nameSpan) nameSpan.textContent = "";
+  
+  csvFiles = csvFiles.filter(f => f.id !== inputId);
+  atualizarPercentual();
+}
+
+// Mensagens de alerta
+function mostrarMensagem(texto, erro=false){
+  let box = document.getElementById("mensagemBox");
+  if(!box){
+    box = document.createElement("div");
+    box.id = "mensagemBox";
+    box.style.position = "fixed";
+    box.style.top = "20px";
+    box.style.right = "20px";
+    box.style.padding = "10px 16px";
+    box.style.borderRadius = "8px";
+    box.style.color = "white";
+    box.style.fontWeight = "600";
+    box.style.zIndex = "9999";
+    box.style.boxShadow = "0 4px 6px rgba(0,0,0,0.1)";
+    document.body.appendChild(box);
+  }
+  box.textContent = texto;
+  box.style.backgroundColor = erro ? "#e74c3c" : "#2ecc71";
+  box.style.opacity = "1";
+  box.style.transition = "opacity 0.5s";
+  setTimeout(()=>{ box.style.opacity = "0"; },3000);
+}
+
+// Atualiza barra de progresso
+function atualizarPercentual(){
+  const metaElement = document.getElementById("metaValue");
+  const meta = parseFloat(metaElement.innerText) || 10;
+  
+  let totalCSV = csvFiles.length;
+  
+  let targetPercent = 0;
+  if (meta > 0) targetPercent = (totalCSV / meta) * 100;
+  if(targetPercent > 100) targetPercent = 100;
+
+  const bar = document.getElementById("progressBar");
+  const label = document.getElementById("progressLabel");
+  const percentLabel = document.getElementById("percentValue");
+
+  bar.style.width = targetPercent + "%";
+  label.innerText = `Progresso: ${Math.round(targetPercent)}% (${totalCSV}/${meta} arquivos)`;
+  percentLabel.innerText = Math.round(targetPercent) + "%";
+}
+
+// Atualiza progresso com dados do backend
+function atualizarProgressoBackend(totalBackend) {
+  const metaElement = document.getElementById("metaValue");
+  const meta = parseFloat(metaElement.innerText) || 10;
+  
+  const percentual = Math.min((totalBackend / meta) * 100, 100);
+  
+  const bar = document.getElementById("progressBar");
+  const label = document.getElementById("progressLabel");
+  const percentLabel = document.getElementById("percentValue");
+  
+  bar.style.width = percentual + "%";
+  label.innerText = `Progresso: ${Math.round(percentual)}% (${totalBackend}/${meta} arquivos)`;
+  percentLabel.innerText = Math.round(percentual) + "%";
+  
+  atualizarGraficosComCSV(totalBackend, meta);
+}
+
+// Atualiza gráficos com base nos CSVs
+function atualizarGraficosComCSV(totalCSV = null, meta = null){
+  const metaElement = document.getElementById("metaValue");
+  const finalMeta = meta || parseFloat(metaElement.innerText) || 10;
+  const finalTotalCSV = totalCSV || csvFiles.length;
+  
+  let targetPercent = 0;
+  if (finalMeta > 0) targetPercent = (finalTotalCSV / finalMeta) * 100;
+  if(targetPercent > 100) targetPercent = 100;
+
+  const chartsArea = document.getElementById("chartsArea");
+  chartsArea.innerHTML = "";
+  const tipos = Array.from(document.querySelectorAll(".chart-type:checked")).map(el => el.value);
+  if(tipos.length === 0) return;
+
+  const atingido = finalTotalCSV;
+  const restante = Math.max(0, finalMeta - atingido);
+
+  let msg = "";
+  if(atingido === 0) msg = "📊 Comece enviando arquivos CSV!";
+  else if(targetPercent < 50) msg = "🚀 Continue enviando CSVs!";
+  else if(targetPercent < 90) msg = "💪 Ótimo progresso!";
+  else if(targetPercent < 100) msg = "🏁 Quase lá!";
+  else msg = "🎉 Meta de CSVs alcançada!";
+
+  tipos.forEach(tipo => {
+    const container = document.createElement("div");
+    container.className = "bg-white rounded-lg shadow p-4 w-[400px] border border-gray-200";
+    const canvas = document.createElement("canvas");
+    container.appendChild(canvas);
+
+    let data, options;
+
+    if (tipo === "pie" || tipo === "doughnut") {
+      data = { 
+        labels: ["CSVs Enviados", "CSVs Restantes"], 
+        datasets: [{ 
+          data: [atingido, restante], 
+          backgroundColor: ["#22c55e", "#ef4444"],
+          borderWidth: 2,
+          borderColor: '#fff'
+        }] 
+      };
+      options = { 
+        animation: { duration: 800 },
+        plugins: {
+          title: {
+            display: true,
+            text: `Progresso: ${atingido}/${finalMeta} CSVs`,
+            font: { size: 16 }
+          },
+          legend: {
+            position: 'bottom'
+          }
+        }
+      };
+    } else if (tipo === "bar") {
+      data = { 
+        labels: ["Progresso"], 
+        datasets: [
+          { 
+            label: "CSVs Enviados", 
+            data: [atingido], 
+            backgroundColor: "rgba(34, 197, 94, 0.8)",
+            borderColor: "rgba(34, 197, 94, 1)",
+            borderWidth: 2
+          },
+          { 
+            label: "Meta Total", 
+            data: [finalMeta], 
+            backgroundColor: "rgba(239, 68, 68, 0.6)",
+            borderColor: "rgba(239, 68, 68, 1)",
+            borderWidth: 2
+          }
+        ] 
+      };
+      options = { 
+        animation: { duration: 800 },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Quantidade de CSVs'
+            }
+          }
+        },
+        plugins: {
+          title: {
+            display: true,
+            text: `Progresso de CSVs: ${atingido}/${finalMeta}`,
+            font: { size: 16 }
+          }
+        }
+      };
+    } else {
+      data = { 
+        labels: ["CSVs Enviados", "Meta Restante", "Progresso"], 
+        datasets: [{ 
+          label: "Status", 
+          data: [atingido, restante, targetPercent], 
+          backgroundColor: "rgba(147, 51, 234, 0.2)",
+          borderColor: "rgba(147, 51, 234, 1)",
+          borderWidth: 2
+        }] 
+      };
+      options = { 
+        animation: { duration: 800 },
+        plugins: {
+          title: {
+            display: true,
+            text: `Análise de Progresso`,
+            font: { size: 16 }
+          }
+        }
+      };
+    }
+
+    new Chart(canvas, { type: tipo, data, options });
+    
+    const p = document.createElement("p");
+    p.className = "mt-2 text-sm text-gray-700 text-center";
+    p.innerHTML = `<b>${targetPercent.toFixed(1)}%</b> da meta de ${finalMeta} CSVs atingida (${atingido}/${finalMeta} arquivos). ${msg}`;
+    container.appendChild(p);
+    chartsArea.appendChild(container);
+  });
+}
+
+// Configurar edição de meta
+function configurarEdicaoMeta() {
+  const editMetaBtn = document.getElementById("editMetaBtn");
+  const metaValue = document.getElementById("metaValue");
+  
+  if (editMetaBtn && metaValue) {
+    editMetaBtn.onclick = function() {
+      const currentValue = metaValue.textContent.trim();
+      
+      const input = document.createElement("input");
+      input.type = "number";
+      input.value = currentValue;
+      input.className = "border border-gray-400 rounded px-2 py-1 w-24 text-center";
+      input.min = "1";
+      metaValue.replaceWith(input);
+      input.focus();
+
+      const salvarMeta = () => {
+        const newValue = parseFloat(input.value);
+        if(isNaN(newValue) || newValue <= 0) {
+          mostrarMensagem("⚠️ Valor inválido!", true);
+          input.focus();
+          return;
+        }
+        const newP = document.createElement("p");
+        newP.id = "metaValue";
+        newP.className = "meta-value";
+        newP.textContent = newValue;
+        input.replaceWith(newP);
+        localStorage.setItem("metaMensal", newValue);
+        mostrarMensagem("✅ Meta atualizada!");
+        configurarEdicaoMeta();
+        atualizarPercentual();
+        atualizarGraficosComCSV();
+      };
+
+      input.addEventListener("blur", salvarMeta);
+      input.addEventListener("keydown", (e) => {
+        if(e.key === "Enter") salvarMeta();
+      });
+    };
+  }
+}
+
+// Função de debug para testar conexão
+function testarConexaoCompleta() {
+  console.log("🔍 Testando conexão com o backend...");
+  
+  fetch("http://localhost:4000/health")
+    .then(response => {
+      console.log("Status do health check:", response.status);
+      return response.json();
+    })
+    .then(data => {
+      console.log("Resposta do health check:", data);
+      return fetch("http://localhost:4000/listar-csv");
+    })
+    .then(response => {
+      console.log("Status do listar-csv:", response.status);
+      return response.json();
+    })
+    .then(csvs => {
+      console.log("CSVs do banco:", csvs);
+      mostrarMensagem("✅ Conexão com backend funcionando!");
+    })
+    .catch(error => {
+      console.error("❌ Erro na conexão:", error);
+      mostrarMensagem("❌ Erro na conexão com o backend", true);
+    });
+}
+
+// Inicialização
+window.addEventListener("DOMContentLoaded", () => {
+  applyThemeColor();
+  const savedMeta = localStorage.getItem("metaMensal");
+  if(savedMeta) {
+    document.getElementById("metaValue").textContent = savedMeta;
+  }
+  
+  configurarEdicaoMeta();
+  
+  document.getElementById("addOkrBtn").addEventListener("click", adicionarOKR);
+  
+  document.getElementById("createChartBtn").addEventListener("click", () => {
+    if (csvFiles.length === 0) {
+      mostrarMensagem("⚠️ Adicione arquivos CSV primeiro!", true);
+      return;
+    }
+    atualizarGraficosComCSV();
+  });
+  
+  document.getElementById("refreshBtn").addEventListener("click", buscarCSVsDoBanco);
+  
+  document.getElementById("debugBtn").addEventListener("click", testarConexaoCompleta);
+  
+  setTimeout(() => {
+    buscarCSVsDoBanco();
+  }, 1000);
+});
+
+// Testar conexão com backend
+function testarConexaoBackend() {
+  fetch("http://localhost:4000/health")
+    .then(res => {
+      if (!res.ok) throw new Error('Servidor respondeu com erro');
+      return res.json();
+    })
+    .then(data => {
+      console.log("✅ Conexão com backend:", data);
+    })
+    .catch(err => {
+      console.error("❌ Backend offline - usando modo local");
+    });
+}
+
+
+
+setTimeout(() => {
+  testarConexaoBackend();
+}, 100);
+
+// Funções para debug no console
+window.debug = {
+  testarConexao: testarConexaoCompleta,
+  buscarCSVs: buscarCSVsDoBanco,
+  limparInterface: () => { document.getElementById("csvArea").innerHTML = ""; },
+  mostrarCSVs: () => console.log("CSVs locais:", csvFiles)
+};
+</script>
+</div>
+   <!-- Bottom right AI icon -->
+   <div class="fixed bottom-4 right-4 z-50 flex items-end">
+     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
+       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
+         <!-- mensagens inseridas aqui -->
+       </div>
+       <div class="p-2 bg-gray-800 flex items-center gap-2">
+         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
+         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
+       </div>
+     </div>
+
+     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
+       AI
+     </button>
+   </div>
+
+   <style>
+     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
+     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
+   </style>
+
+   <script>
+     (function(){
+       const toggle = document.getElementById('chatToggle');
+       const win = document.getElementById('chatWindow');
+       const msgs = document.getElementById('chatMessages');
+       const input = document.getElementById('chatInput');
+       const send = document.getElementById('chatSend');
+       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+
+       function appendMessage(text, cls){
+         const el = document.createElement('div');
+         el.className = cls === 'user' ? 'user' : 'bot';
+         el.textContent = text;
+         msgs.appendChild(el);
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       // toggle e mensagem inicial
+       toggle.addEventListener('click', () => {
+         const isHidden = win.classList.contains('hidden');
+         if (isHidden) {
+           win.classList.remove('hidden');
+           if (!win.dataset.initialized) {
+             appendMessage('Olá! Precisa de ajuda?', 'bot');
+             win.dataset.initialized = 'true';
+             setTimeout(() => input.focus(), 200);
+           }
+         } else {
+           win.classList.add('hidden');
+         }
+       });
+
+       async function sendMessage(){
+         const v = input.value.trim();
+         if (!v) return;
+         appendMessage(v, 'user');
+         input.value = '';
+         appendMessage('...', 'bot'); // indicador de typing
+         const typing = msgs.lastChild;
+         try {
+           const resp = await fetch(SERVER + '/chat', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json' },
+             body: JSON.stringify({ message: v })
+           });
+           const data = await resp.json();
+           typing.textContent = data.reply || 'Sem resposta.';
+           typing.className = 'bot';
+         } catch (e) {
+           typing.textContent = 'Erro ao conectar ao servidor.';
+           typing.className = 'bot';
+         }
+         msgs.scrollTop = msgs.scrollHeight;
+       }
+
+       send.addEventListener('click', sendMessage);
+       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+     })();
+   </script>
+  </div>
+</body>
+</html>

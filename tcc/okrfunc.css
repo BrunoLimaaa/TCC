@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Jura:wght@300&display=swap');
+
+body {
+  font-family: 'Georgia', serif;
+  background-color: #F1F6F4;
+  color: #1f2937;
+}
+
+.sidebar {
+    width: 12rem;
+    background-color: #dbe5d4;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    align-items: center;
+}
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sidebar ul li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.sidebar ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #b7c6bb;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    color: #333;
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    width: 100%;
+    transition: background 0.2s, color 0.2s;
+}
+.sidebar ul li a.active {
+    background-color: #6a8a7a;
+    color: #fff;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(106,138,122,0.15);
+}
+.sidebar ul li a.active i {
+    color: #fff;
+}
+.logout {
+    background-color: #6a8a7a;
+    color: #fff;
+    border: none;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+
+
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.75rem 2rem;
+  cursor: pointer;
+  user-select: none;
+  color: #1f2937;
+  transition: background-color 0.3s, color 0.3s;
+}
+.nav-link:hover,
+.nav-link.active {
+  background-color: #a3b6a1;
+  color: #f1f6f4;
+  border-radius: 0.375rem;
+}
+.nav-link svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+}
+
+#logo {
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: -2px;
+  color: black;
+}
+#logo small {
+  font-weight: 400;
+  font-size: 1.25rem;
+  letter-spacing: 1.5px;
+  margin-left: 4px;
+}
+
+#notification-btn svg {
+  stroke-width: 1.5;
+  width: 28px;
+  height: 28px;
+  stroke: black;
+}
+#notification-btn:hover svg {
+  stroke: #3f6212;
+}
+
+.objective-card {
+  background-color: #6e8e6a;
+  border-radius: 0.5rem;
+  padding: 1.5rem 2rem;
+  color: #f1f6f4;
+  margin-bottom: 1.5rem;
+  user-select: none;
+}
+
+.keyresults-container {
+  background-color: #2c5933;
+  border-radius: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 1rem 1.5rem;
+  color: #f1f6f4;
+  display: flex;
+  justify-content: space-between;
+}
+
+.key-left b {
+  font-weight: 600;
+}
+.key-right {
+  text-align: right;
+  font-weight: 300;
+  user-select: none;
+}
+
+.objective-summary {
+  color: #d4d7c7;
+  font-size: 0.9rem;
+  user-select: none;
+}
+.objective-summary span.status {
+  float: right;
+  font-weight: 600;
+  color: #cbd5b0;
+}
+
+.menu li a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #ffffff;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+  color: #333;
+  font-family: 'Georgia', serif;
+  font-size: 1rem;
+  width: 100%;
+  transition: background 0.2s, color 0.2s;
+}
+.menu li a.active {
+  background-color: #6a8a7a;
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(106,138,122,0.15);
+}
+.menu li a.active i {
+  color: #fff;
+}

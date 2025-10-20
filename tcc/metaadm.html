@@ -1,0 +1,102 @@
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Metas</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap" rel="stylesheet"/>
+
+  <!-- CSS externo -->
+  <link href="./metaadm.css" rel="stylesheet"/>
+</head>
+<body class="bg-white text-gray-900">
+  <div class="flex flex-col min-h-screen">
+    <!-- Header no topo -->
+    <header class="flex items-center border-b border-gray-300 px-4 py-2">
+      <div class="flex items-center space-x-2">
+        <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/>
+        <h1 class="text-[20px] font-normal tracking-wide">METAS</h1>
+      </div>
+    </header>
+    <div class="flex flex-1">
+      <!-- Sidebar sem logo/metas -->
+      <aside aria-label="Sidebar" class="sidebar">
+        <nav class="flex flex-col space-y-3 text-[13px] text-gray-800">
+          <a aria-current="page" class="nav-link" href="#">
+            <i class="fas fa-home text-base"></i>
+            <button onclick="redirect('inicioadm.html')">INICIO</button>
+          </a>
+          <a class="nav-link" href="#">
+            <i class="fas fa-cog text-base"></i>
+            <button onclick="redirect('configadm.html')">CONFIGURAÇÕES</button>
+          </a>
+          <a class="nav-link" href="#">
+            <i class="fas fa-bullseye text-base"></i>
+            <button onclick="redirect('gerenciamentometaseokradm.html')">GERENCIAMENTO DE METAS E OKR'S</button>
+          </a>
+          <a class="nav-link" href="#">
+            <i class="fas fa-project-diagram text-base"></i>
+            <button onclick="redirect('okrsadm.html')">OKR'S</button>
+          </a>
+          <a class="nav-link active" href="#">
+            <i class="fas fa-chart-line text-base"></i>
+            <button onclick="redirect('metaadm.html')">METAS</button>
+          </a>
+        </nav>
+        <button class="btn-sair" type="button">
+          <span>SAIR</span>
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </aside>
+
+      <!-- Main content -->
+      <main class="flex-1 p-6">
+        <div class="flex flex-wrap gap-6 mb-6">
+          <div class="card-verde max-w-[220px] text-center">
+            <p class="text-[13px] font-normal mb-1">METAS MENSAIS:</p>
+            <p class="text-2xl font-light">
+              R$ <span>2.000,00</span>
+            </p>
+          </div>
+          <div class="card-verde max-w-[180px] text-center">
+            <p class="text-[13px] font-normal mb-1">PORCENTUAL ATINGIDO:</p>
+            <p class="text-2xl font-light">
+              15 <span class="text-xl">%</span>
+            </p>
+          </div>
+          <div class="card-upload max-w-[140px] text-center text-[11px] leading-tight">
+            CLIQUE AQUI E <br/> ARRASTE SEU <br/> ARQUIVO .CSV
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="chart-box p-4 max-w-md mx-auto md:mx-0">
+            
+          </div>
+          <div class="chart-box p-2 max-w-md mx-auto md:mx-0">
+            
+          <div class="chart-box p-2 max-w-md mx-auto md:mx-0 md:col-span-3 lg:col-span-1">
+         
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      function redirect(url) {
+        window.location.href = url;
+      }
+    </script>
+    <script src="./metaadm.js"></script>
+  </div>
+</body>
+</html>
+
+
+
