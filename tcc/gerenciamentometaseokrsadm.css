@@ -31,14 +31,18 @@ body {
 }
 
 .btn-logout {
-  background-color: #6a7f6a;
-  color: white;
-  font-size: 14px;
-  border-radius: 0.375rem;
-  padding: 0.25rem 1rem;
+  background-color: #6a8a74 !important; /* cor que estava */
+  color: #000 !important;               /* texto interno preto */
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  margin-top: auto;
+  cursor: pointer;
+  box-sizing: border-box;
 }
 
 .search-bar {
@@ -251,10 +255,6 @@ body {
   font-weight: bold;
 }
 
-.sidebar ul li button.active i {
-  color: #fff;
-}
-
 .sidebar ul li button:hover {
   background-color: #c7d3cb;
 }
@@ -263,23 +263,51 @@ body {
   font-size: 1rem;
 }
 
-.logout {
-  background-color: #6a8a7a;
-  color: #fff;
-  border: none;
-  border-radius: 0.375rem;
-  padding: 0.5rem;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  cursor: pointer;
-  align-self: center;
-  margin-top: 2rem;
+.sidebar ul li i,
+.sidebar ul li button i {
+  color: inherit !important;
 }
 
-.logout:hover {
-  background-color: #5a7a64;
+.sidebar ul li > i {
+  color: #000 !important;
+}
+
+.sidebar ul li button.active i {
+  color: #000 !important;
+}
+
+.logout,
+.logout-btn,
+.btn-logout {
+  background-color: #6a8a74 !important; /* cor que estava */
+  color: #000 !important;               /* texto interno preto */
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* garante que o span e o ícone dentro do botão fiquem pretos */
+.logout span,
+.logout i,
+.logout-btn span,
+.logout-btn i,
+.btn-logout span,
+.btn-logout i {
+  color: #000 !important;
+}
+
+/* hover — mantém o tom, sem mudar o fundo base */
+.logout:hover,
+.logout-btn:hover,
+.btn-logout:hover {
+  filter: brightness(0.98);
 }
 
 @media (max-width: 1024px) {

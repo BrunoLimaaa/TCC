@@ -65,29 +65,53 @@
       document.getElementById('cadastro').classList.add('hidden');
     }
 
-    async function cadastrar(){
-      const nome = document.getElementById('nome').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const senha = document.getElementById('senha').value.trim();
-      const confirmacao_senha = document.getElementById('confirmacao_senha').value.trim();
+        async function cadastrar() {
+  const nome = document.getElementById('nome').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value.trim();
+  const confirmacao_senha = document.getElementById('confirmacao_senha').value.trim();
 
-      if(!nome || !email || !senha || !confirmacao_senha){
-        document.getElementById('mensagem').textContent = "⚠️ Preencha todos os campos!";
-        return;
-      }
+  const msg = document.getElementById('mensagem');
+  msg.textContent = "";
 
-      try {
-        const res = await fetch(`${API_URL}/register`, {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ nome, email, senha, confirmacao_senha })
-        });
-        const data = await res.json();
-        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
-      } catch {
-        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
-      }
-    }
+  // 🔹 Verifica se os campos estão preenchidos
+  if (!nome || !email || !senha || !confirmacao_senha) {
+    msg.textContent = "⚠️ Preencha todos os campos!";
+    return;
+  }
+
+  // 🔹 Verifica se as senhas coincidem
+  if (senha !== confirmacao_senha) {
+    msg.textContent = "⚠️ As senhas não coincidem!";
+    return;
+  }
+
+  // 🔹 Validação: nome só pode conter letras e espaços
+  const nomeRegex = /^[A-Za-zÀ-ÿ\s]+$/;
+  if (!nomeRegex.test(nome)) {
+    msg.textContent = "⚠️ O nome deve conter apenas letras e espaços (sem números ou símbolos).";
+    return;
+  }
+
+  // 🔹 Validação: e-mail deve terminar com .com ou .br
+  const emailRegex = /^[^@]+@(.*\.)?(com|com\.br)$/i;
+  if (!emailRegex.test(email)) {
+    msg.textContent = "⚠️ O e-mail deve ser válido e terminar com .com ou .com.br (ex: exemplo@gmail.com)";
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, email, senha, confirmacao_senha })
+    });
+    const data = await res.json();
+    msg.textContent = data.mensagem || data.erro || '';
+  } catch {
+    msg.textContent = "Erro ao conectar com o servidor";
+  }
+}
 
     async function confirmarConta(){
       const email = document.getElementById('email_confirmar').value.trim();
@@ -125,31 +149,49 @@
       }
     }
 
-    async function logar(){
-      const email = document.getElementById('email_login').value.trim();
-      const senha = document.getElementById('senha_login').value.trim();
+  async function logar() {
+  const email = document.getElementById('email_login').value.trim();
+  const senha = document.getElementById('senha_login').value.trim();
 
-      if(!email || !senha){
-        document.getElementById('mensagem').textContent = "⚠️ Preencha email e senha!";
-        return;
-      }
+  if (!email || !senha) {
+    document.getElementById('mensagem').textContent = "⚠️ Preencha email e senha!";
+    return;
+  }
 
-      try {
-        const res = await fetch(`${API_URL}/login`, {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ email, senha })
-        });
-        const data = await res.json();
-        document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
-        if (res.ok && !data.erro) {
-          localStorage.setItem("token", data.token);
-          window.location.href = "inicioadm.html";
-        }
-      } catch {
-        document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+  try {
+    const res = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, senha })
+    });
+    const data = await res.json();
+    document.getElementById('mensagem').textContent = data.mensagem || data.erro || '';
+
+    if (res.ok && !data.erro) {
+      localStorage.setItem("token", data.token);
+
+      const cargo = data.cargo ? data.cargo.toLowerCase() : '';
+      if (cargo.includes("ceo")) {
+        window.location.href = "inicioceo.html";
+      } else if (cargo.includes("administrador")) {
+        window.location.href = "inicioadm.html";
+      } else if (cargo.includes("funcionário")) {
+        window.location.href = "iniciofunc.html";
+      } else {
+        window.location.href = "inicioceo.html";
       }
     }
+  } catch {
+    document.getElementById('mensagem').textContent = "Erro ao conectar com o servidor";
+  }
+}
+
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+      localStorage.removeItem('token');
+      window.location.href = 'index.html';
+    }
+  }
   </script>
 </body>
 </html>

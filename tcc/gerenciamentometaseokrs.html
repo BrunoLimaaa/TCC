@@ -6,6 +6,7 @@
   <title>Gerenciamento de Metas e OKR's</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="./gerenciamentometaseokrs.css">
   <style>
     .sidebar {
       background-color: #b7c6bb;
@@ -325,13 +326,58 @@
       max-height: 400px;
       overflow: auto;
     }
+
+    .okr-key-results {
+      margin: 0.75rem 0;
+    }
+
+    .okr-key-result {
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .key-result-content {
+      flex: 1;
+    }
+
+    .key-result-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin: 0 0 0.25rem 0;
+      color: #374151;
+    }
+
+    .key-result-description {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .key-result-progress {
+      text-align: right;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .progress-value {
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4f46e5;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body class="bg-white text-black">
-  <header class="bg-gray-800 text-white p-4 flex items-center">
-    <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="" width="50" height="50">
+  <header class="bg-white text-black p-4 flex items-center border-2 border-black">
+    <img src="imagens/logo sem fundo.png" alt="" width="50" height="50">
     <p class="ml-4 text-xl font-bold">Gerenciamento de Metas e OKR</p>
   </header>
   
@@ -339,12 +385,14 @@
   <!-- Sidebar -->
   <aside class="sidebar flex flex-col p-4">
     <ul>
-      <li><button type="button" onclick="redirect('inicioadm.html')"><i class="fas fa-home"></i> INICIO</button></li>
-      <li><button type="button" onclick="redirect('configadm.html')"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
-      <li><button type="button" onclick="redirect('gerenciamentoconta.html')"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
+      <li><button type="button" onclick="redirect('inicioceo.html')"><i class="fas fa-home"></i> INICIO</button></li>
+      <li><button type="button" onclick="redirect('configceo.html')"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
+       <li><button type="button" onclick="redirect('gerenciamentoconta.html')"><i class="fas fa-cog"></i> GERECIAMENTO DE CONTAS</button></li>
       <li><button type="button" onclick="redirect('gerenciamentometaseokrs.html')" class="active"><i class="fas fa-bullseye"></i> GERENCIAMENTO DE METAS E OKR'S</button></li>
+    
+      
     </ul>
-    <button type="button" class="logout"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
+    <button type="button" class="logout-btn"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
   </aside>
 
   <!-- Conteúdo principal -->
@@ -358,21 +406,14 @@
 
     <div class="flex flex-1 overflow-hidden">
       <!-- Lista lateral -->
-      <section class="w-users border-r p-4 space-y-4 overflow-y-auto">
-        <div class="user-item">
-          <img class="user-img" src="https://placehold.co/32x32/png?text=User+1" alt="User"/>
-          <div class="user-text">
-            <p class="user-name">Elisvaldo Jesuino</p>
-            <p class="user-role">Funcionário</p>
-          </div>
+      <section class="w-users border-r p-4 space-y-4 overflow-y-auto" id="userList">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-lg">Usuários</h3>
+          <button id="refreshUsersBtn" class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition-all">
+            <i class="fas fa-sync-alt"></i> Atualizar
+          </button>
         </div>
-        <div class="user-item">
-          <img class="user-img" src="https://placehold.co/32x32/png?text=User+2" alt="User"/>
-          <div class="user-text">
-            <p class="user-name">Silvana da Silva</p>
-            <p class="user-role">Funcionário</p>
-          </div>
-        </div>
+        <!-- Os usuários aparecerão aqui dinamicamente -->
       </section>
 
       <!-- Painel central -->
@@ -458,7 +499,7 @@
       </section>
 
       <!-- Área lateral: arquivos CSV -->
-      <aside class="w-files p-6 space-y-3">
+      <section id="barralateral" class="w-files p-6 space-y-3">
         <div class="files-header">
           <span>ARQUIVOS</span>
           <span>.CSV</span>
@@ -480,7 +521,7 @@
         <button type="button" id="debugBtn" class="mt-2 bg-gray-600 text-white py-2 px-3 rounded-lg hover:bg-gray-700 transition-all text-xs">
           <i class="fas fa-bug"></i> Debug
         </button>
-      </aside>
+      </section>
     </div>
   </main>
 </div>
@@ -491,7 +532,7 @@ const sairBtn = document.querySelector('.logout');
 let csvFiles = [];
 let csvCount = 1;
 let okrCount = 0;
-let totalCSVsBackend = 0; // Variável para armazenar a quantidade de CSVs do backend
+let totalCSVsBackend = 0;
 
 // Aplica cor do tema
 function applyThemeColor() {
@@ -502,6 +543,85 @@ function applyThemeColor() {
 
 // Redirecionamento
 function redirect(url){ window.location.href=url; }
+
+// 🔹 Carrega automaticamente os usuários do banco de dados
+async function carregarUsuariosDoBanco() {
+  const userList = document.getElementById("userList");
+  
+  // Mostra indicador de carregamento
+  const usersContainer = userList.querySelector('.users-container') || document.createElement('div');
+  usersContainer.className = 'users-container';
+  usersContainer.innerHTML = '<p class="text-gray-500 text-sm p-4">Carregando usuários...</p>';
+  if (!userList.contains(usersContainer)) {
+    userList.appendChild(usersContainer);
+  }
+
+  try {
+    const response = await fetch("http://localhost:4000/listar-usuarios");
+    if (!response.ok) {
+      throw new Error('Erro ao buscar usuários');
+    }
+    
+    const users = await response.json();
+    
+    // Limpa conteúdo antigo
+    usersContainer.innerHTML = '';
+    
+    if (!users.length) {
+      usersContainer.innerHTML = '<p class="text-gray-500 text-sm p-4">Nenhum usuário cadastrado no banco de dados.</p>';
+      return;
+    }
+
+    users.forEach((u) => {
+      const div = document.createElement("div");
+      div.className = "user-item";
+      div.innerHTML = `
+        <img class="user-img" src="${u.foto || 'https://placehold.co/32x32/png?text=U'}" alt="User"/>
+        <div class="user-text">
+          <p class="user-name">${u.nome}</p>
+          <p class="user-role">${u.cargo || "Funcionário"}</p>
+        </div>
+      `;
+      usersContainer.appendChild(div);
+    });
+    
+    mostrarMensagem(`✅ ${users.length} usuário(s) carregado(s) do banco de dados`);
+  } catch (error) {
+    console.error("❌ Erro ao carregar usuários:", error);
+    usersContainer.innerHTML = '<p class="text-red-500 text-sm p-4">Erro ao carregar usuários do banco de dados.</p>';
+  }
+}
+
+// Função para salvar meta no localStorage
+function salvarMetaNoLocalStorage() {
+    const metaValue = document.getElementById('metaValue');
+    const percentValue = document.getElementById('percentValue');
+    
+    if (metaValue && percentValue) {
+        const meta = metaValue.textContent.trim();
+        const percentual = percentValue.textContent.trim().replace('%', '');
+        
+        localStorage.setItem('metaMensal', meta);
+        localStorage.setItem('percentualAtingido', percentual);
+        console.log('✅ Valores salvos no localStorage:', { meta, percentual });
+    }
+}
+
+// Carregar valores do localStorage ao iniciar
+function carregarValoresDoLocalStorage() {
+    const metaSalva = localStorage.getItem('metaMensal');
+    const percentualSalvo = localStorage.getItem('percentualAtingido');
+    
+    if (metaSalva) {
+        document.getElementById('metaValue').textContent = metaSalva;
+    }
+    
+    if (percentualSalvo) {
+        document.getElementById('percentValue').textContent = percentualSalvo + '%';
+    }
+    
+    console.log('📥 Valores carregados do localStorage:', { metaSalva, percentualSalvo });
+}
 
 // Pesquisa simulada
 const searchForm = document.getElementById("searchForm");
@@ -635,13 +755,13 @@ function buscarCSVsDoBanco() {
       console.log("📊 CSVs no banco:", csvs);
       
       if (Array.isArray(csvs) && csvs.length > 0) {
-        totalCSVsBackend = csvs.length; // Atualiza a variável global
+        totalCSVsBackend = csvs.length;
         csvCount = csvs.length;
         mostrarMensagem(`📊 ${csvs.length} arquivo(s) CSV carregado(s) do banco`);
         atualizarProgressoBackend(csvs.length);
         atualizarInterfaceComCSVs(csvs);
       } else {
-        totalCSVsBackend = 0; // Zera a variável global
+        totalCSVsBackend = 0;
         console.log("ℹ️ Nenhum CSV encontrado no banco");
         document.getElementById("csvArea").innerHTML = "<p class='text-gray-500 text-sm'>Nenhum arquivo CSV encontrado</p>";
         atualizarProgressoBackend(0);
@@ -694,7 +814,6 @@ function atualizarInterfaceComCSVs(csvs) {
     const nameSpan = document.createElement("span");
     nameSpan.id = nameId;
     nameSpan.className = "text-sm text-gray-600";
-    // Mostra apenas o nome original (remove o timestamp)
     const nomeOriginal = csv.nome.includes('_') ? csv.nome.split('_').slice(1).join('_') : csv.nome;
     nameSpan.textContent = nomeOriginal;
     
@@ -733,7 +852,6 @@ function visualizarConteudoCSV(id, nomeArquivo) {
       return response.json();
     })
     .then(data => {
-      // Cria modal para exibir conteúdo
       const modal = document.createElement("div");
       modal.className = "csv-content-modal";
       modal.innerHTML = `
@@ -860,37 +978,60 @@ document.getElementById("addCsvBtn").addEventListener("click", ()=>{
   setupCsvInput(inputId, nameId);
 });
 
-// Função para adicionar OKR
+// Função para adicionar OKR com chaves sequenciais
 function adicionarOKR() {
-  const metaElement = document.getElementById("metaValue");
-  const metaTotal = parseFloat(metaElement.textContent) || 10;
-  
-  if (metaTotal <= 1) {
-    mostrarMensagem("⚠️ Meta deve ser maior que 1 para criar OKRs!", true);
-    return;
-  }
-  
-  const meta1 = Math.floor(metaTotal / 2);
-  const meta2 = Math.ceil(metaTotal / 2);
-  
-  okrCount++;
-  
   const okrList = document.getElementById("okrList");
-  const novoOkr = document.createElement("div");
-  novoOkr.className = "okr-item";
-  novoOkr.innerHTML = `
-    <div class="okr-header">
-      <span>OKR ${okrCount}: DIVISÃO DA META ORIGINAL</span>
-      <button type="button" class="btn-trash" onclick="removerOKR(this)"><i class="fas fa-trash-alt"></i></button>
+  
+  // Encontra o OKR existente ou cria um novo
+  let okrItem = document.querySelector('.okr-item');
+  
+  if (!okrItem) {
+    // Cria um novo OKR se não existir
+    okrItem = document.createElement("div");
+    okrItem.className = "okr-item";
+    okrItem.innerHTML = `
+      <div class="okr-header">
+        <span>OBJETIVO: META DE CSVs</span>
+        <button type="button" class="btn-trash" onclick="removerOKR(this)"><i class="fas fa-trash-alt"></i></button>
+      </div>
+      <div class="okr-key-results" id="okrKeyResults">
+        <!-- Chaves serão adicionadas aqui -->
+      </div>
+      <div class="okr-footer">
+        <span id="keyResultCount">0 Resultados Chaves</span>
+        <span>Aberto <i class="fas fa-chevron-down"></i></span>
+      </div>
+    `;
+    okrList.appendChild(okrItem);
+  }
+
+  const keyResultsContainer = document.getElementById("okrKeyResults");
+  const keyResultCount = document.getElementById("keyResultCount");
+  
+  // Conta quantas chaves já existem
+  const currentKeyCount = keyResultsContainer.querySelectorAll('.key-result-item').length;
+  const newKeyNumber = currentKeyCount + 1;
+
+  // Cria uma nova chave
+  const keyResultItem = document.createElement("div");
+  keyResultItem.className = "key-result-item okr-key-result";
+  keyResultItem.innerHTML = `
+    <div class="key-result-content">
+      <p class="key-result-title">Resultado Chave ${newKeyNumber}</p>
+      <p class="key-result-description">Descrição do resultado chave ${newKeyNumber}</p>
     </div>
-    <div class="okr-footer">
-      <span>Meta 1: ${meta1} CSVs | Meta 2: ${meta2} CSVs</span>
-      <span>Aberto <i class="fas fa-chevron-down"></i></span>
+    <div class="key-result-progress">
+      <p>ATUAL:</p>
+      <p class="progress-value">0%</p>
     </div>
   `;
+
+  keyResultsContainer.appendChild(keyResultItem);
   
-  okrList.appendChild(novoOkr);
-  mostrarMensagem(`✅ OKR criado! Meta dividida em: ${meta1} e ${meta2} CSVs`);
+  // Atualiza o contador
+  keyResultCount.textContent = `${newKeyNumber} Resultados Chaves`;
+  
+  mostrarMensagem(`✅ Resultado Chave ${newKeyNumber} adicionado!`);
 }
 
 // Função para remover OKR
@@ -938,10 +1079,10 @@ function mostrarMensagem(texto, erro=false){
 
 // Atualiza barra de progresso
 function atualizarPercentual(){
-  const metaElement = document.getElementById("metaValue");
+  const metaElement = document.getElementById('metaValue');
   const meta = parseFloat(metaElement.innerText) || 10;
   
-  let totalCSV = totalCSVsBackend; // Usa a variável global em vez de csvFiles.length
+  let totalCSV = totalCSVsBackend;
   
   let targetPercent = 0;
   if (meta > 0) targetPercent = (totalCSV / meta) * 100;
@@ -954,11 +1095,13 @@ function atualizarPercentual(){
   bar.style.width = targetPercent + "%";
   label.innerText = `Progresso: ${Math.round(targetPercent)}% (${totalCSV}/${meta} arquivos)`;
   percentLabel.innerText = Math.round(targetPercent) + "%";
+  
+  salvarMetaNoLocalStorage();
 }
 
 // Atualiza progresso com dados do backend
 function atualizarProgressoBackend(totalBackend) {
-  const metaElement = document.getElementById("metaValue");
+  const metaElement = document.getElementById('metaValue');
   const meta = parseFloat(metaElement.innerText) || 10;
   
   const percentual = Math.min((totalBackend / meta) * 100, 100);
@@ -971,14 +1114,15 @@ function atualizarProgressoBackend(totalBackend) {
   label.innerText = `Progresso: ${Math.round(percentual)}% (${totalBackend}/${meta} arquivos)`;
   percentLabel.innerText = Math.round(percentual) + "%";
   
+  salvarMetaNoLocalStorage();
+  
   atualizarGraficosComCSV(totalBackend, meta);
 }
 
-// Atualiza gráficos com base nos CSVs - CORREÇÃO AQUI
+// Atualiza gráficos com base nos CSVs
 function atualizarGraficosComCSV(totalCSV = null, meta = null){
   const metaElement = document.getElementById("metaValue");
   const finalMeta = meta || parseFloat(metaElement.innerText) || 10;
-  // Usa totalCSVsBackend se totalCSV não for fornecido
   const finalTotalCSV = totalCSV !== null ? totalCSV : totalCSVsBackend;
   
   let targetPercent = 0;
@@ -1105,8 +1249,8 @@ function atualizarGraficosComCSV(totalCSV = null, meta = null){
 
 // Configurar edição de meta
 function configurarEdicaoMeta() {
-  const editMetaBtn = document.getElementById("editMetaBtn");
-  const metaValue = document.getElementById("metaValue");
+  const editMetaBtn = document.getElementById('editMetaBtn');
+  const metaValue = document.getElementById('metaValue');
   
   if (editMetaBtn && metaValue) {
     editMetaBtn.onclick = function() {
@@ -1132,7 +1276,9 @@ function configurarEdicaoMeta() {
         newP.className = "meta-value";
         newP.textContent = newValue;
         input.replaceWith(newP);
-        localStorage.setItem("metaMensal", newValue);
+        
+        salvarMetaNoLocalStorage();
+        
         mostrarMensagem("✅ Meta atualizada!");
         configurarEdicaoMeta();
         atualizarPercentual();
@@ -1177,6 +1323,13 @@ function testarConexaoCompleta() {
 // Inicialização
 window.addEventListener("DOMContentLoaded", () => {
   applyThemeColor();
+  
+  // Carregar valores do localStorage ao iniciar
+  carregarValoresDoLocalStorage();
+  
+  // Carregar usuários do banco de dados
+  carregarUsuariosDoBanco();
+  
   const savedMeta = localStorage.getItem("metaMensal");
   if(savedMeta) {
     document.getElementById("metaValue").textContent = savedMeta;
@@ -1186,12 +1339,13 @@ window.addEventListener("DOMContentLoaded", () => {
   
   document.getElementById("addOkrBtn").addEventListener("click", adicionarOKR);
   
-  // CORREÇÃO AQUI - Removida a verificação que impedia criar gráficos
   document.getElementById("createChartBtn").addEventListener("click", () => {
     atualizarGraficosComCSV();
   });
   
   document.getElementById("refreshBtn").addEventListener("click", buscarCSVsDoBanco);
+  
+  document.getElementById("refreshUsersBtn").addEventListener("click", carregarUsuariosDoBanco);
   
   document.getElementById("debugBtn").addEventListener("click", testarConexaoCompleta);
   
@@ -1223,95 +1377,115 @@ setTimeout(() => {
 window.debug = {
   testarConexao: testarConexaoCompleta,
   buscarCSVs: buscarCSVsDoBanco,
+  carregarUsuarios: carregarUsuariosDoBanco,
   limparInterface: () => { document.getElementById("csvArea").innerHTML = ""; },
   mostrarCSVs: () => console.log("CSVs locais:", csvFiles)
 };
-</script>
+  </script>
 
-</div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
+  <script>
+    (function applySidebarColor(){
+      const CARD_MAP = {
+        '#fce442': '#FFF6B3',
+        '#1c5c8c': '#AEB4F5',
+        '#d4534e': '#E8BAB9',
+        '#e6eddf': '#e6eddf',
+        '#6a8a74': '#b7c6bb'
+      };
 
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
+      function toneFor(hex){ return CARD_MAP[(hex||'').toString().trim().toLowerCase()] || hex || '#b7c6bb'; }
+      function isDark(hex){
+        try {
+          let h = (hex||'').replace('#','').trim();
+          if (!h) return false;
+          if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+          const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+          const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+          return lum < 0.6;
+        } catch { return false; }
+      }
+      function darken(hex, pct){
+        try{
+          let h = (hex||'#000').replace('#','').trim();
+          if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+          const r = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(0,2),16) * (1 - pct/100))));
+          const g = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(2,4),16) * (1 - pct/100))));
+          const b = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(4,6),16) * (1 - pct/100))));
+          return '#' + [r,g,b].map(n=>n.toString(16).padStart(2,'0')).join('');
+        }catch(e){ return hex; }
+      }
 
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
-   </style>
+      function apply(){
+        const raw = (localStorage.getItem('themeColor') || '#fce442').toString().trim();
+        const tone = toneFor(raw);
+        const highlight = raw; // cor original escolhida usada como destaque
+        const darkerHighlight = darken(highlight, 12);
+        const s = document.querySelector('aside.sidebar') || document.querySelector('.sidebar') || document.querySelector('nav');
+        if (!s) return;
 
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+        s.style.setProperty('background-color', tone, 'important');
 
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
+        // encontra botão "CONFIGURAÇÕES" (destaque)
+        const destaque = Array.from(s.querySelectorAll('a, button, li')).find(el => {
+          const txt = (el.textContent||'').toUpperCase();
+          return txt.includes('GERENCIAMENTO DE METAS ');
+        });
 
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
+        // logout
+        const logoutBtn = s.querySelector('.logout-btn') || s.querySelector('.logout') || document.querySelector('.logout-btn') || document.querySelector('.logout');
 
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
+        // normaliza todos exceto destaque/logout
+        Array.from(s.querySelectorAll('a, button')).forEach(a => {
+          if (a === destaque) return;
+          if (a === logoutBtn) return;
+          a.style.setProperty('background-color', tone, 'important');
+          a.style.setProperty('color', isDark(tone) ? '#fff' : '#000', 'important');
+          a.style.setProperty('font-weight', '400', 'important');
+          a.style.setProperty('border-radius', '0.375rem', 'important');
+        });
 
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
-   </script>
-  </div>
+        const highlightText = isDark(highlight) ? '#fff' : '#000';
 
+        if (destaque) {
+          destaque.style.setProperty('background-color', highlight, 'important');
+          destaque.style.setProperty('color', highlightText, 'important');
+          destaque.style.setProperty('font-weight', '600', 'important');
+          destaque.style.setProperty('border-radius', '0.75rem', 'important');
+
+          // escurece area do ícone interno para contraste
+          const iconInside = destaque.querySelector('i, svg, .fa, .icon, span');
+          if (iconInside) {
+            const wrapper = iconInside.closest('span') || iconInside.parentElement || iconInside;
+            wrapper.style.setProperty('background-color', darkerHighlight, 'important');
+            wrapper.style.setProperty('color', isDark(darkerHighlight) ? '#fff' : '#000', 'important');
+          }
+        }
+
+        if (logoutBtn) {
+          logoutBtn.style.setProperty('background-color', highlight, 'important');
+          logoutBtn.style.setProperty('color', highlightText, 'important');
+          logoutBtn.style.setProperty('font-weight', '600', 'important');
+          logoutBtn.style.setProperty('border-radius', '0.5rem', 'important');
+        }
+      }
+
+      // executa agora
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', apply);
+      } else {
+        apply();
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'themeColor') apply();
+      });
+
+      window.setThemeColorForSidebar = function(hex){
+        if (!hex) return;
+        localStorage.setItem('themeColor', hex);
+        apply();
+      };
+    })();
+  </script>
 </body>
 </html>

@@ -1,98 +1,273 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OKR'S</title>
+  <title>OKR's</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./okrfunc.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+  <link rel="stylesheet" href="./okrsadm.css" />
+ <script src="okrsadm.js"></script>
 </head>
-<body class="flex flex-col">
+<body class="bg-white text-black m-0 p-0">
+  <div class="flex min-h-screen">
+    <aside class="sidebar w-48 flex flex-col justify-between p-6 rounded-tr-xl rounded-br-xl">
+      <nav class="space-y-6">
+        <ul class="space-y-6">
+          <li class="flex items-center space-x-3 text-[14px] leading-4 text-black">
+            <i class="fas fa-home text-lg"></i>
+            <button onclick="redirect('iniciofunc.html')" class="text-black text-[14px]">INICIO</button>
+          </li>
+          <li class="flex items-center space-x-3 text-[14px] leading-4 text-black">
+            <i class="fas fa-cog text-lg"></i>
+            <button onclick="redirect('configfunc.html')" class="text-black text-[14px]">CONFIGURAÇÕES</button>
+          </li>
+            <li class="flex items-center space-x-3 text-[14px] leading-4 text-black">
+            <i class="fas fa-chart-line text-lg"></i>
+            <button onclick="redirect('metasfunc.html')" class="text-black text-[14px]">METAS</button>
+          </li>
+          <li id="okrs-item" class="flex items-center space-x-3 text-[14px] leading-4 text-black rounded-md px-3 py-2 active-nav-item">
+            <i class="fas fa-project-diagram text-lg"></i>
+            <button onclick="redirect('okrsfunc.html')" class="text-black text-[14px]">OKR'S</button>
+          </li>
 
-  <!-- Header no topo -->
-  <header class="header flex items-center justify-between px-8 py-6 border-b border-gray-300 bg-white">
-    <div class="header-left flex items-center gap-4">
-      <div class="logo">
-        <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Logo" width="50" height="50"/>
-      </div>
-      <span class="page-title text-2xl font-bold tracking-wide select-none">OKR'S</span>
-    </div>
-  </header>
-
-  <div class="flex flex-1">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <nav>
-        <ul class="menu">
-          <li><i class="fas fa-home"></i><button onclick="redirect('iniciofunc.html')">INICIO</button></li>
-          <li><i class="fas fa-cog"></i><button onclick="redirect('configfunc.html')">CONFIGURAÇÕES</button></li>
-          <li><i class="fas fa-chart-line"></i><button onclick="redirect('metasfunc.html')">METAS</button></li>
-          <li><i class="fas fa-project-diagram"></i><button class="active" onclick="redirect('okrsfunc.html')">OKR'S</button></li>
         </ul>
       </nav>
-      <button class="logout" aria-label="Sair">
-        <span>SAIR</span> <i class="fas fa-sign-out-alt"></i>
+      <button class="logout-btn">
+        <span>SAIR</span>
+        <i class="fas fa-sign-out-alt"></i>
       </button>
     </aside>
 
-    <!-- Main content -->
-    <main class="flex-1 p-8 overflow-auto" style="min-height: 100vh;">
-      <div class="flex justify-between items-center mb-8">
-        <h1 class="text-3xl font-light tracking-wide select-none">OKR'S</h1>
-      </div>
+    <main class="flex-1 flex flex-col">
+      <header class="header">
+        <div class="flex items-center space-x-2">
+          <span class="logo-m"><img src="imagens/logo sem fundo.png" alt="Logo" width="50" height="50"/></span>
+          <span class="header-title">OKR'S</span>
+        </div>
+      </header>
 
-      <section>
-        <article class="objective-card select-text">
-          <h2 class="text-xl mb-4 font-light tracking-wide">OBJETIVO: VENDAS</h2>
-          <div class="space-y-3">
-            <div class="keyresults-container">
-              <div class="key-left">
-                <b>Resultados Chaves 1.1:</b><br />Atingir 2000 Reais
-              </div>
-              <div class="key-right">
-                <b>ATUAL:</b><br />15%
-              </div>
+      <section class="content-section" id="okrs-container">
+        <article class="okr-card">
+          <div class="okr-header">
+            <h2 class="okr-title" id="csv-objective-title">OBJETIVO: ATINGIR META DE CSV</h2>
+          </div>
+          
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress-fill" id="csv-progress-bar"></div>
             </div>
-
-            <div class="keyresults-container">
-              <div class="key-left">
-                <b>Resultados Chaves 1.2</b><br />Atingir 9000 Reais
-              </div>
-              <div class="key-right">
-                <b>ATUAL:</b><br />3,33%
-              </div>
+            <div class="progress-text" id="csv-progress-text">0% completo</div>
+          </div>
+          
+          <div class="key-results-container" id="csv-key-results">
+            <!-- Resultados chave serão gerados dinamicamente aqui -->
+          </div>
+          
+          <div class="okr-footer">
+            <div class="okr-stats">
+              <span class="stat-item">
+                <i class="fas fa-bullseye"></i>
+                <span id="total-csv-count">0</span> CSVs no sistema
+              </span>
+              <span class="stat-item">
+                <i class="fas fa-target"></i>
+                Meta: <span id="meta-csv-value">0</span> CSVs
+              </span>
+              <span class="stat-item">
+                <i class="fas fa-list"></i>
+                <span id="csv-key-results-count">0</span> Resultados Chave
+              </span>
             </div>
-
-            <div class="keyresults-container">
-              <div class="key-left">
-                <b>Resultados Chaves 1.3</b><br />Atingir 30% em vendas de calça
-              </div>
-              <div class="key-right">
-                <b>ATUAL:</b><br />100%
-              </div>
+            <div class="okr-status">
+              <span class="status-badge" id="csv-status">Aberto</span>
             </div>
           </div>
         </article>
 
-        <article class="objective-card">
-          <h2 class="text-xl font-light tracking-wide">OBJETIVO: COMUNICAÇÃO</h2>
-          <p class="objective-summary mt-4">2 Resultados Chaves <span class="status">Concluído</span></p>
-        </article>
-
-        <article class="objective-card">
-          <h2 class="text-xl font-light tracking-wide">OBJETIVO: TRABALHO EM EQUIPE</h2>
-          <p class="objective-summary mt-4">5 Resultados Chaves <span class="status">Aberto</span></p>
-        </article>
+        <!-- Outros cards de OKR podem ser adicionados aqui -->
       </section>
     </main>
   </div>
 
-  <script src="./okrfunc.js"></script>
   <script>
-function redirect(url) {
-    window.location.href = url;
-}
-</script>
+    function redirect(url) {
+      window.location.href = url;
+    }
+
+    function calcularMetasUnicas(metaTotal, numeroOKRs) {
+      const metas = [];
+      let metaAtual = metaTotal;
+      
+      // Primeira meta sempre é a total
+      metas.push(metaAtual);
+      
+      // Para cada OKR adicional, divide a meta anterior por 2
+      for (let i = 1; i <= numeroOKRs; i++) {
+        metaAtual = Math.floor(metaAtual / 2);
+        // Garantir que não tenha metas repetidas e que seja maior que 0
+        if (metaAtual > 0 && !metas.includes(metaAtual)) {
+          metas.push(metaAtual);
+        } else {
+          // Se for repetida ou zero, para de adicionar
+          break;
+        }
+      }
+      
+      return metas;
+    }
+
+    function calcularProgressoIndividual(totalCSVs, meta) {
+      if (meta <= 0) return 0;
+      const progresso = (totalCSVs / meta) * 100;
+      return Math.min(progresso, 100); // Limitar a 100%
+    }
+
+    function atualizarResultadosChaveCSV() {
+      const container = document.getElementById('csv-key-results');
+      const keyResultsCountElement = document.getElementById('csv-key-results-count');
+      
+      // Buscar OKRs do localStorage
+      const empresaOKRs = JSON.parse(localStorage.getItem('empresaOKRs')) || [];
+      const metaTotal = parseInt(localStorage.getItem('metaMensal')) || 10;
+      const totalCSVsBackend = parseInt(localStorage.getItem('totalCSVsBackend')) || 0;
+      
+      console.log('🔍 Dados para cálculo:', { metaTotal, totalCSVsBackend, empresaOKRs });
+      
+      // Limpar container
+      container.innerHTML = '';
+      
+      // Calcular metas únicas
+      const numeroOKRs = empresaOKRs.length;
+      const metas = calcularMetasUnicas(metaTotal, numeroOKRs);
+      
+      console.log('🎯 Metas calculadas:', metas);
+      
+      // Adicionar resultados chave com metas únicas e progresso individual
+      metas.forEach((meta, index) => {
+        const keyResultDiv = document.createElement('div');
+        keyResultDiv.className = 'key-result';
+        
+        // Calcular progresso individual para cada meta
+        const progressoIndividual = calcularProgressoIndividual(totalCSVsBackend, meta);
+        
+        console.log(`🔢 Resultado Chave ${index + 1}: ${progressoIndividual}% de ${meta} CSVs`);
+        
+        keyResultDiv.innerHTML = `
+          <div class="kr-content">
+            <p class="kr-title">Resultado Chave ${index + 1}</p>
+            <p class="kr-description">Atingir ${meta} arquivos CSV</p>
+          </div>
+          <div class="kr-progress">
+            <p>ATUAL:</p>
+            <p class="progress-value">${Math.round(progressoIndividual)}%</p>
+          </div>
+        `;
+        container.appendChild(keyResultDiv);
+      });
+      
+      // Atualizar contador de resultados chave
+      keyResultsCountElement.textContent = metas.length;
+    }
+
+    function atualizarOKRCSV() {
+      const metaMensal = localStorage.getItem('metaMensal') || '10';
+      const percentualAtingido = localStorage.getItem('percentualAtingido') || '0';
+      const totalCSVsBackend = parseInt(localStorage.getItem('totalCSVsBackend')) || 0;
+      
+      console.log('📊 Dados carregados:', { metaMensal, percentualAtingido, totalCSVsBackend });
+      
+      const progressoNumerico = parseFloat(percentualAtingido);
+      const metaNumerica = parseInt(metaMensal);
+      
+      document.getElementById('csv-progress-bar').style.width = progressoNumerico + '%';
+      document.getElementById('csv-progress-text').textContent = progressoNumerico + '% completo';
+      document.getElementById('total-csv-count').textContent = totalCSVsBackend;
+      document.getElementById('meta-csv-value').textContent = metaMensal;
+      
+      let status = 'Aberto';
+      let statusClass = 'status-open';
+      
+      if (progressoNumerico >= 100) {
+        status = 'Concluído';
+        statusClass = 'status-completed';
+      } else if (progressoNumerico > 0) {
+        status = 'Em Andamento';
+        statusClass = 'status-progress';
+      }
+      
+      const statusBadge = document.getElementById('csv-status');
+      statusBadge.textContent = status;
+      statusBadge.className = 'status-badge ' + statusClass;
+      
+      // Atualizar resultados chave dinamicamente
+      atualizarResultadosChaveCSV();
+    }
+
+    // Adicione este evento para escutar mudanças no localStorage
+    window.addEventListener('storage', function(e) {
+      console.log('📢 Evento de storage detectado:', e.key);
+      atualizarOKRCSV();
+    });
+
+    // Adicione esta função para debug
+    function debugLocalStorage() {
+      console.log('🔍 Debug localStorage:');
+      console.log('- metaMensal:', localStorage.getItem('metaMensal'));
+      console.log('- percentualAtingido:', localStorage.getItem('percentualAtingido'));
+      console.log('- totalCSVsBackend:', localStorage.getItem('totalCSVsBackend'));
+      console.log('- empresaOKRs:', localStorage.getItem('empresaOKRs'));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 OKRs carregado - Iniciando verificação...');
+      debugLocalStorage();
+      
+      let ultimaMeta = null;
+      let ultimoProgresso = null;
+      let ultimosCSVs = null;
+      let ultimosOKRs = null;
+
+      function verificarAtualizacoes() {
+        const metaAtual = localStorage.getItem('metaMensal');
+        const progressoAtual = localStorage.getItem('percentualAtingido');
+        const csvsAtual = localStorage.getItem('totalCSVsBackend');
+        const okrsAtual = localStorage.getItem('empresaOKRs');
+        
+        console.log('🔄 Verificando atualizações:', {
+          metaAtual, 
+          progressoAtual, 
+          csvsAtual, 
+          okrsAtual
+        });
+        
+        if (metaAtual !== ultimaMeta || progressoAtual !== ultimoProgresso || 
+            csvsAtual !== ultimosCSVs || okrsAtual !== ultimosOKRs) {
+          console.log('✅ Atualização detectada! Recarregando OKRs...');
+          ultimaMeta = metaAtual;
+          ultimoProgresso = progressoAtual;
+          ultimosCSVs = csvsAtual;
+          ultimosOKRs = okrsAtual;
+          atualizarOKRCSV();
+        }
+      }
+
+      atualizarOKRCSV();
+      
+      // Verificar atualizações a cada segundo
+      setInterval(verificarAtualizacoes, 1000);
+      
+      
+    });
+      // 🔹 BOTÃO DE SAIR - REDIRECIONA PARA index.html
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+     
+        // limpa dados de login se houver
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        // redireciona para a página inicial
+        window.location.href = 'index.html';
+      
+    });
+  </script>
 </body>
 </html>

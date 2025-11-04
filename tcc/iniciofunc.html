@@ -9,25 +9,30 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap"/>
     <link rel="stylesheet" href="./iniciofunc.css"/>
     <script src="./iniciofunc.js"></script>
-</head>
-<body class="bg-white text-gray-900">
-    <div class="flex flex-col min-h-screen">
-        <!-- Header -->
-        <header class="flex items-center justify-between border-b border-gray-300 px-4 py-2">
-            <div class="flex items-center space-x-2">
-                <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/>
-                <h1 class="text-[20px] font-normal tracking-wide">INICIO</h1>
-            </div>
-            <div class="flex items-center space-x-6">
-                <div class="flex items-center space-x-3">
-                    <img alt="Ícone de usuário cinza claro em círculo" class="rounded-full w-10 h-10 object-cover" src="https://placehold.co/40x40?text=User+Icon+Cinza+Claro"/>
-                    <div class="text-right text-xs leading-tight">
-                        <p class="border-b border-black pb-0.5">NOME</p>
-                        <p>FUNCIONÁRIO</p>
-                    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="chatbot.js" defer></script>
+    <!-- Header -->
+    <header class="flex items-center justify-between border-b border-gray-300 px-4 py-2">
+      <div class="flex items-center space-x-2">
+        <img src="imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/>
+        <h1 class="text-[20px] font-normal tracking-wide">INICIO</h1>
+      </div>
+
+      <div class="flex items-center space-x-6">
+        <button aria-label="Notificações" class="text-gray-600 hover:text-gray-800 text-xl">
+        </button>
+ <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-circle text-black text-3xl"></i>
+                </div>
+                <div class="flex flex-col text-black text-xs font-normal leading-tight">
+                     <p id="userName" class="border-b border-black pb-0.5">Carregando...</p>
+  <p id="userRole">Funcionário</p>
+                    <div class="border-b border-black w-16 mt-0.5"></div>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
         <div class="flex flex-1">
             <!-- Sidebar -->
             <nav class="bg-[#dbe5d5] w-56 flex flex-col justify-between p-4">
@@ -51,7 +56,7 @@
                         <button onclick="redirect('okrsfunc.html')">OKR'S</button>
                     </li>
                 </ul>
-                <button class="flex items-center justify-center space-x-2 bg-[#7a9587] text-white text-[14px] font-orbitron rounded-md px-4 py-2 w-fit self-center shadow-[2px_2px_4px_rgba(0,0,0,0.1)]">
+                <button class="logout-btn flex items-center justify-center space-x-2 bg-[#7a9587] text-white text-[14px] font-orbitron rounded-md px-4 py-2 w-fit self-center shadow-[2px_2px_4px_rgba(0,0,0,0.1)]">
                     <span>SAIR</span>
                     <i class="fas fa-sign-out-alt"></i>
                 </button>
@@ -68,9 +73,9 @@
                             ACESSE AS PLATAFORMAS PARA SE COMUNICAR COM SUA EMPRESA, OU SE COMUNIQUE ATRAVÉS DO NOSSO CHAT!
                         </p>
                         <div class="flex space-x-8 text-3xl text-[#5a6de6]">
-                            <button onclick="redirect('https://teams.microsoft.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logoteams.png" alt="Ícone Microsoft Teams" class="w-8 h-8"/></button>
-                            <button onclick="redirect('https://web.whatsapp.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logowpp.png" alt="Ícone WhatsApp" class="w-8 h-8"/></button>
-                            <button onclick="redirect('https://discord.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logodc.png" alt="Ícone Discord" class="w-8 h-8"/></button>
+                            <button onclick="redirect('https://teams.microsoft.com/')"><img src="imagens/logoteams.png" alt="Ícone Microsoft Teams" class="w-8 h-8"/></button>
+                            <button onclick="redirect('https://web.whatsapp.com/')"><img src="imagens/logowpp.png" alt="Ícone WhatsApp" class="w-8 h-8"/></button>
+                            <button onclick="redirect('https://discord.com/')"><img src="imagens/logodc.png" alt="Ícone Discord" class="w-8 h-8"/></button>
                         </div>
                     </section>
                     <section class="bg-[#dbe5d5] rounded-xl p-6 shadow-[4px_4px_6px_rgba(0,0,0,0.1)] text-[#2a5a2a] flex-1 flex flex-col items-center justify-between">
@@ -85,12 +90,15 @@
                         </button>
                     </section>
                 </div>
+                <div class="hidden md:block w-1 bg-[#2a5a2a] rounded h-[calc(100vh-120px)] mx-4" aria-hidden="true"></div>
                 <!-- Coluna direita com card grande -->
                 <section class="bg-[#dbe5d5] rounded-xl p-6 shadow-[4px_4px_6px_rgba(0,0,0,0.1)] text-[#2a5a2a] md:w-2/3 flex flex-col items-center">
                     <h3 class="text-[20px] font-orbitron font-normal mb-3 border-b border-[#2a5a2a] pb-1 w-fit">
                         METAS
                     </h3>
-                    <img alt="Gráfico de metas com barras azuis e vermelhas" class="mb-6 object-contain" src="https://placehold.co/400x150?text=Gráfico+de+Metas+com+colunas+azuis+e+vermelhas"/>
+                    <div class="w-full max-w-md mb-6">
+    <canvas id="graficoMetasFunc" width="400" height="200"></canvas>
+</div>
                     <p class="text-[14px] font-sans font-normal mb-6 text-center leading-tight">
                         CLIQUE EM "ACESSAR" PARA OBTER MAIS INFORMAÇÕES DA SUAS METAS!
                     </p>
@@ -101,14 +109,120 @@
             </main>
         </div>
         <!-- Bottom right AI icon -->
-        <div class="fixed bottom-4 right-4 z-50">
-            <img alt="Ícone AI preto e branco circular no canto inferior direito" class="w-10 h-10 object-contain" src="https://placehold.co/40x40?text=AI+Icon+Preto+Branco"/>
+        <div class="fixed bottom-4 right-4 z-50 flex items-end">
+        <div id="chatWindow" class="hidden flex flex-col w-80 h-96 bg-[#4c4c4c] text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+            <div class="px-4 py-3 bg-[#272727] text-sm font-semibold border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <span>Assistente Virtual</span>
+                    <button id="chatClose" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="chatMessages" class="flex-1 p-4 overflow-auto text-sm space-y-3 bg-[#272727]">
+                <!-- mensagens aparecerão aqui -->
+            </div>
+            <div class="p-3 bg-[#4c4c4c] border-t border-gray-700">
+                <div class="flex items-center gap-2">
+                    <input 
+                        id="chatInput" 
+                        type="text" 
+                        placeholder="Digite sua mensagem..." 
+                        class="flex-1 rounded-full px-4 py-2 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-[#dedede]"
+                    />
+                    <button id="chatSend" class="w-10 h-10 rounded-full bg-[#000000] text-white flex items-center justify-center hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <button id="chatToggle" class="w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-colors">
+            <img src="imagens/imagem_2025-10-20_203515410-fotor-bg-remover-20251020203533.png" alt="">
+        </button>
     </div>
+
     <script>
-    function redirect(url) {
+      function redirect(url) {
         window.location.href = url;
     }
+     // Executa ao carregar a página
+window.addEventListener('DOMContentLoaded', () => {
+  protegerPagina();
+  applyThemeColor();
+  showLoggedUser();
+
+  // conecta o botão de logout
+  const logoutBtn = document.querySelector('.logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', logout);
+  }
+});
+      // 🔹 BOTÃO DE SAIR - REDIRECIONA PARA index.html
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+     
+        // limpa dados de login se houver
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        // redireciona para a página inicial
+        window.location.href = 'index.html';
+      
+    });
+
+     // Criar gráfico de barras para funcionário
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('graficoMetasFunc').getContext('2d');
+        
+        // Dados de exemplo - você pode substituir por dados reais do seu sistema
+        const metaTotal = 8;
+        const atingido = 5;
+        const restante = metaTotal - atingido;
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Suas Metas'],
+                datasets: [
+                    {
+                        label: 'CSVs Enviados',
+                        data: [atingido],
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Meta Total',
+                        data: [metaTotal],
+                        backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                animation: { duration: 800 },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Quantidade de CSVs'
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: `Seu Progresso: ${atingido}/${metaTotal}`,
+                        font: { size: 16 }
+                    },
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    });
     </script>
 </body>
 </html>

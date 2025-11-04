@@ -1,75 +1,465 @@
-<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Metas</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
-    <link rel="stylesheet" href="./metasfunc.css"/>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Metas</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap" rel="stylesheet"/>
+
+  <!-- CSS externo -->
+  <link href="./metaadm.css" rel="stylesheet"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <script src="metasfunc.js"></script>
+
+  <script src="chatbot.js" defer></script>
 </head>
-<body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <span class="logo"><img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
-            <span class="page-title">METAS</span>
-        </div>
-        <button class="notification-btn" aria-label="Notificações">
-        </button>
+<body class="bg-white text-gray-900">
+  <div class="flex flex-col min-h-screen">
+    <!-- Header no topo -->
+    <header class="flex items-center border-b border-gray-300 px-4 py-2">
+      <div class="flex items-center space-x-2">
+        <img src="imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/>
+        <h1 class="text-[20px] font-normal tracking-wide">METAS</h1>
+      </div>
     </header>
+    <div class="flex flex-1">
+      <!-- Sidebar (copiado do inicio para ter os mesmos elementos) -->
+      <nav class="bg-[#dbe5d5] w-56 flex flex-col justify-between p-4 sidebar" aria-label="Sidebar">
+        <ul class="space-y-4 text-[14px] font-normal font-orbitron text-gray-700">
+          <li>
+            <a class="flex items-center space-x-2 rounded-md px-3 py-2 shadow-[2px_2px_4px_rgba(0,0,0,0.1)]" href="iniciofunc.html">
+              <i class="fas fa-home text-gray-700 text-lg"></i>
+              <button onclick="redirect('iniciofunc.html')">INICIO</button>
+            </a>
+          </li>
+          <li class="flex items-center space-x-2 cursor-pointer">
+            <i class="fas fa-cog text-gray-700 text-lg"></i>
+            <button onclick="redirect('configfunc.html')">CONFIGURAÇÕES</button>
+          </li>
+          <li class="flex items-center space-x-2 cursor-pointer">
+            <i class="fas fa-chart-line text-gray-700 text-lg"></i>
+            <button onclick="redirect('metasfunc.html')">METAS</button>
+          </li>
+          <li class="flex items-center space-x-2 cursor-pointer">
+            <i class="fas fa-project-diagram text-gray-700 text-lg"></i>
+            <button onclick="redirect('okrsfunc.html')">OKR'S</button>
+          </li>
+        </ul>
 
-    <main class="main-container">
-        <!-- Sidebar -->
-        <nav class="sidebar">
-            <ul>
-                <li><i class="fas fa-home" ></i><button onclick="redirect('iniciofunc.html')">INICIO</button></li>
-                <li><i class="fas fa-cog"></i><button onclick="redirect('configfunc.html')">CONFIGURAÇÕES</button></li>
-                <li><a href="#"><i class="fas fa-chart-line"></i><button onclick="redirect('metasfunc.html')">METAS</button></a></li>
-                <li><i class="fas fa-project-diagram"></i><button onclick="redirect('okrsfunc.html')">OKR'S</button></li>
-            </ul>
-            <button class="logout"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
-        </nav>
+        <button class="logout-btn flex items-center justify-center space-x-2 bg-[#7a9587] text-white text-[14px] font-orbitron rounded-md px-4 py-2 w-fit self-center shadow-[2px_2px_4px_rgba(0,0,0,0.1)]">
+          <span>SAIR</span>
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </nav>
 
-        <!-- Content -->
-        <section class="content">
-            <!-- Stats Cards -->
-            <div class="stats-cards">
-                <div class="card metas-mensais">
-                    <p>METAS MENSAIS:</p>
-                    <p>R$ 2.000,00</p>
-                </div>
-                <div class="card percentual">
-                    <p>PORCENTUAL ATINGIDO:</p>
-                    <p>15%</p>
-                </div>
-                <div class="card upload">
-                    CLIQUE AQUI E<br/>ARRASTE SEU<br/>ARQUIVO .CSV
+      <!-- Main content -->
+      <main class="flex-1 p-6">
+        <!-- Cartões superiores -->
+        <div class="flex justify-between items-start mb-8">
+          <!-- Dois cartões à esquerda -->
+          <div class="flex gap-6">
+            <!-- Cartão METAS MENSAS -->
+            <div class="card-verde w-56 text-center">
+              <p class="text-[13px] font-normal mb-1">METAS MENSAS</p>
+              <p class="text-2xl font-light">
+                R$ <span id="metaMensalValor">2.000,00</span>
+              </p>
+            </div>
+            
+            <!-- Cartão PORCENTUAL ATINGIDO -->
+            <div class="card-verde w-56 text-center">
+              <p class="text-[13px] font-normal mb-1">PORCENTUAL ATINGIDO</p>
+              <p class="text-2xl font-light">
+                <span id="percentualAtingidoValor">15</span> <span class="text-xl">%</span>
+              </p>
+            </div>
+          </div>
+          
+          <!-- Cartão de Upload à direita -->
+          <div class="card-upload w-56 text-center flex flex-col items-center justify-center">
+            <i class="fas fa-cloud-upload-alt text-2xl mb-2"></i>
+            <p class="text-[11px] leading-tight mb-3">
+              CLIQUE AQUI E ENVIE<br/>SEU ARQUIVO .CSV
+            </p>
+            <button type="button" id="chooseCsvBtn" class="bg-green-600 text-white py-1 px-3 rounded text-[10px] hover:bg-green-700 transition-all">
+              ENVIAR ARQUIVO
+            </button>
+            <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+          </div>
+        </div>
+
+        <!-- Área dos gráficos - 3 em linha -->
+        <div class="mb-8">
+          <div id="chartsArea" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Os 3 gráficos serão gerados aqui -->
+          </div>
+        </div>
+
+        
+
+        <!-- Área para mostrar arquivos CSV carregados -->
+        <div id="csvArea" class="mt-6 space-y-2"></div>
+
+
+        <div class="fixed bottom-4 right-4 z-50 flex items-end">
+        <div id="chatWindow" class="hidden flex flex-col w-80 h-96 bg-[#4c4c4c] text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+            <div class="px-4 py-3 bg-[#272727] text-sm font-semibold border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <span>Assistente Virtual</span>
+                    <button id="chatClose" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             </div>
-
-            <!-- Graphs -->
-            <div class="graphs">
-                <div class="graph pie-chart">
-                    <img src="https://placehold.co/300x260/png?text=Gráfico+Pizza+Calça+Chinelo+Camisa" alt="Gráfico pizza"/>
-                </div>
-                <div class="graph-right">
-                    <div class="graph-line">
-                        <img src="https://placehold.co/300x130/png?text=Gráfico+de+linhas+com+eixos+e+três+linhas+coloridas" alt="Gráfico de linhas"/>
-                    </div>
-                    <div class="graph-bar">
-                        <img src="https://placehold.co/300x120/png?text=Gráfico+de+colunas+amarelas+com+eixos" alt="Gráfico de colunas"/>
-                    </div>
+            <div id="chatMessages" class="flex-1 p-4 overflow-auto text-sm space-y-3 bg-[#272727]">
+                <!-- mensagens aparecerão aqui -->
+            </div>
+            <div class="p-3 bg-[#4c4c4c] border-t border-gray-700">
+                <div class="flex items-center gap-2">
+                    <input 
+                        id="chatInput" 
+                        type="text" 
+                        placeholder="Digite sua mensagem..." 
+                        class="flex-1 rounded-full px-4 py-2 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-[#dedede]"
+                    />
+                    <button id="chatSend" class="w-10 h-10 rounded-full bg-[#000000] text-white flex items-center justify-center hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
                 </div>
             </div>
-        </section>
-    </main>
-<script src="metasfunc.js"></script>
-<script>
-function redirect(url) {
-  window.location.href = url;
-}
-</script>
+        </div>
 
+        <button id="chatToggle" class="w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-colors">
+            <img src="imagens/imagem_2025-10-20_203515410-fotor-bg-remover-20251020203533.png" alt="">
+        </button>
+    </div>
+        
+    <script>
+      function redirect(url) {
+        window.location.href = url;
+      }
+      
+      // Configuração do botão Escolher Arquivo CSV
+      document.addEventListener('DOMContentLoaded', function() {
+        const chooseCsvBtn = document.getElementById('chooseCsvBtn');
+        const csvFileInput = document.getElementById('csvFileInput');
+        const csvArea = document.getElementById('csvArea');
+        let csvCount = 0;
+        
+        if (chooseCsvBtn && csvFileInput) {
+          // Quando clicar no botão "Escolher Arquivo"
+          chooseCsvBtn.addEventListener('click', function() {
+            csvFileInput.click();
+          });
+          
+          // Quando um arquivo for selecionado
+          csvFileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+              const file = this.files[0];
+              
+              // Verificar se é um arquivo CSV
+              if (!file.name.toLowerCase().endsWith('.csv')) {
+                alert('Por favor, selecione apenas arquivos CSV!');
+                this.value = '';
+                return;
+              }
+              
+              // Verificar limite de arquivos
+              if (csvCount >= 10) {
+                alert('Limite máximo de 10 arquivos atingido!');
+                this.value = '';
+                return;
+              }
+              
+              csvCount++;
+              
+              // Criar elemento para o arquivo
+              const fileItem = document.createElement('div');
+              fileItem.className = 'file-item flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-gray-50';
+              
+              const fileInfo = document.createElement('div');
+              fileInfo.className = 'flex items-center space-x-3';
+              
+              const fileIcon = document.createElement('i');
+              fileIcon.className = 'fas fa-file-csv text-green-600 text-lg';
+              
+              const fileName = document.createElement('span');
+              fileName.className = 'text-sm font-medium';
+              fileName.textContent = file.name;
+              
+              fileInfo.appendChild(fileIcon);
+              fileInfo.appendChild(fileName);
+              
+              const fileActions = document.createElement('div');
+              fileActions.className = 'flex items-center space-x-2';
+              
+              const trashBtn = document.createElement('button');
+              trashBtn.type = 'button';
+              trashBtn.className = 'text-red-600 hover:text-red-800 transition-colors';
+              trashBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+              trashBtn.onclick = function() {
+                fileItem.remove();
+                csvCount--;
+              };
+              
+              fileActions.appendChild(trashBtn);
+              
+              fileItem.appendChild(fileInfo);
+              fileItem.appendChild(fileActions);
+              
+              csvArea.appendChild(fileItem);
+              
+              // Limpar o input para permitir selecionar o mesmo arquivo novamente
+              this.value = '';
+            }
+          });
+        }
+
+        // ✅ CARREGAR VALORES DO LOCALSTORAGE
+        carregarValoresDoLocalStorage();
+        
+        // ✅ GERAR GRÁFICOS INICIAIS
+        setTimeout(() => {
+          atualizarGraficosComCSV();
+        }, 500);
+      });
+
+      // ✅ FUNÇÃO PARA CARREGAR VALORES DO LOCALSTORAGE
+      function carregarValoresDoLocalStorage() {
+        // Buscar valores do localStorage
+        const metaMensal = localStorage.getItem('metaMensal');
+        const percentualAtingido = localStorage.getItem('percentualAtingido');
+        
+        // Atualizar os elementos na página
+        const metaElement = document.getElementById('metaMensalValor');
+        const percentualElement = document.getElementById('percentualAtingidoValor');
+        
+        if (metaMensal && metaElement) {
+          // Formatar como valor monetário
+          const valorFormatado = parseFloat(metaMensal).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          metaElement.textContent = valorFormatado;
+        }
+        
+        if (percentualAtingido && percentualElement) {
+          percentualElement.textContent = percentualAtingido;
+        }
+        
+        console.log('✅ Valores carregados no metaadm:', {
+          metaMensal,
+          percentualAtingido
+        });
+      }
+
+      // ✅ FUNÇÃO PARA ATUALIZAR GRÁFICOS - 3 GRÁFICOS FIXOS
+      function atualizarGraficosComCSV(){
+        const metaElement = document.getElementById("metaMensalValor");
+        const metaText = metaElement.textContent.replace(/\./g, '').replace(',', '.');
+        const finalMeta = parseFloat(metaText) || 10;
+        
+        const percentualElement = document.getElementById("percentualAtingidoValor");
+        const percentual = parseFloat(percentualElement.textContent) || 0;
+        
+        // Calcular total de CSVs baseado no percentual
+        const finalTotalCSV = Math.round((finalMeta * percentual) / 100);
+        
+        let targetPercent = percentual;
+        if(targetPercent > 100) targetPercent = 100;
+
+        const chartsArea = document.getElementById("chartsArea");
+        chartsArea.innerHTML = "";
+
+        const atingido = finalTotalCSV;
+        const restante = Math.max(0, finalMeta - atingido);
+
+        // GRÁFICO 1 - PIZZA (DONUT)
+        const container1 = document.createElement("div");
+        container1.className = "chart-box bg-white rounded-lg shadow-lg p-4 border-2 border-green-200";
+        const canvas1 = document.createElement("canvas");
+        canvas1.height = 250;
+        container1.appendChild(canvas1);
+
+        const data1 = { 
+          labels: ["CSVs Enviados", "CSVs Restantes"], 
+          datasets: [{ 
+            data: [atingido, restante], 
+            backgroundColor: ["#22c55e", "#ef4444", "#3b82f6"],
+            borderWidth: 3,
+            borderColor: '#fff'
+          }] 
+        };
+        const options1 = { 
+          animation: { duration: 1000 },
+          plugins: {
+            title: {
+              display: true,
+              text: `Distribuição de CSVs`,
+              font: { size: 16, weight: 'bold' },
+              color: '#2f6b33'
+            },
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { size: 12 },
+                padding: 15
+              }
+            }
+          },
+          cutout: '50%'
+        };
+
+        new Chart(canvas1, { type: 'doughnut', data: data1, options: options1 });
+        chartsArea.appendChild(container1);
+
+        // GRÁFICO 2 - BARRAS
+        const container2 = document.createElement("div");
+        container2.className = "chart-box bg-white rounded-lg shadow-lg p-4 border-2 border-green-200";
+        const canvas2 = document.createElement("canvas");
+        canvas2.height = 250;
+        container2.appendChild(canvas2);
+
+        const data2 = { 
+          labels: ["Enviados", "Meta"], 
+          datasets: [
+            { 
+              label: "Quantidade", 
+              data: [atingido, finalMeta], 
+              backgroundColor: ["#22c55e", "#3b82f6"],
+              borderColor: ["#16a34a", "#2563eb"],
+              borderWidth: 2
+            }
+          ] 
+        };
+        const options2 = { 
+          animation: { duration: 1000 },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Quantidade de CSVs',
+                font: { weight: 'bold' }
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Categorias',
+                font: { weight: 'bold' }
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: `Progresso da Meta`,
+              font: { size: 16, weight: 'bold' },
+              color: '#2f6b33'
+            },
+            legend: {
+              display: false
+            }
+          }
+        };
+
+        new Chart(canvas2, { type: 'bar', data: data2, options: options2 });
+        chartsArea.appendChild(container2);
+
+        // GRÁFICO 3 - LINHA (EVOLUÇÃO)
+        const container3 = document.createElement("div");
+        container3.className = "chart-box bg-white rounded-lg shadow-lg p-4 border-2 border-green-200";
+        const canvas3 = document.createElement("canvas");
+        canvas3.height = 250;
+        container3.appendChild(canvas3);
+
+        // Simular dados históricos para o gráfico de linha
+        const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
+        const progressoHistorico = [10, 25, 40, 30, percentual, percentual + 10];
+        
+        const data3 = { 
+          labels: meses, 
+          datasets: [{ 
+            label: "Evolução (%)", 
+            data: progressoHistorico,
+            backgroundColor: "rgba(147, 51, 234, 0.1)",
+            borderColor: "rgba(147, 51, 234, 1)",
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true
+          }] 
+        };
+        const options3 = { 
+          animation: { duration: 1000 },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Percentual (%)',
+                font: { weight: 'bold' }
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Meses',
+                font: { weight: 'bold' }
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: `Evolução Mensal`,
+              font: { size: 16, weight: 'bold' },
+              color: '#2f6b33'
+            }
+          }
+        };
+
+        new Chart(canvas3, { type: 'line', data: data3, options: options3 });
+        chartsArea.appendChild(container3);
+      }
+
+      // ✅ ATUALIZAR AUTOMATICAMENTE QUANDO O LOCALSTORAGE MUDAR
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'metaMensal' || e.key === 'percentualAtingido') {
+          carregarValoresDoLocalStorage();
+          atualizarGraficosComCSV();
+          console.log('🔄 Valores atualizados automaticamente via storage event');
+        }
+      });
+           // 🔹 BOTÃO DE SAIR - REDIRECIONA PARA index.html
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+     
+        // limpa dados de login se houver
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        // redireciona para a página inicial
+        window.location.href = 'index.html';
+      
+    });
+    
+      // ✅ VERIFICAR MUDANÇAS PERIODICAMENTE (fallback)
+      setInterval(function() {
+        carregarValoresDoLocalStorage();
+        atualizarGraficosComCSV();
+      }, 3000);
+      
+    </script>
+  </div>
 </body>
 </html>

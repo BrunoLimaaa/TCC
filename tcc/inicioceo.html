@@ -9,11 +9,14 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap"/>
     <link rel="stylesheet" href="./inicioceo.css"/>
     <script src="./inicioceo.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./chatbot.js" defer></script>
 </head>
 <body class="bg-white min-h-screen flex flex-col">
     <header class="flex justify-between items-center px-6 py-3 bg-white border-b border-gray-300">
         <div class="flex items-center space-x-2">
-            <span class="font-orbitron text-3xl font-bold text-black select-none"><img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
+            <span class="font-orbitron text-3xl font-bold text-black select-none"><img src="imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
             <span class="text-lg font-normal text-black select-none">INICIO</span>
         </div>
         <div class="flex items-center space-x-6">
@@ -25,8 +28,8 @@
                     <i class="fas fa-user-circle text-black text-3xl"></i>
                 </div>
                 <div class="flex flex-col text-black text-xs font-normal leading-tight">
-                    <span class="uppercase tracking-wide">NOME</span>
-                    <span>CEO</span>
+                     <p id="userName" class="border-b border-black pb-0.5">Carregando...</p>
+  <p id="userRole">CEO</p>
                     <div class="border-b border-black w-16 mt-0.5"></div>
                 </div>
             </div>
@@ -67,140 +70,99 @@
             </button>
         </nav>
 
-        <section class="flex flex-1 p-6 space-x-0 md:space-x-6 flex-col md:flex-row">
-            <div class="flex flex-col space-y-6 w-full md:w-1/2">
-                <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)]">
-                    <h2 class="text-black text-xl font-orbitron mb-3 leading-tight">
-                        BEM-VINDO A<br/>HIGH METAS!
-                    </h2>
-                    <p class="text-black text-xs font-normal mb-6 leading-tight">
-                        ACESSE AS PLATAFORMAS PARA<br/>
-                        SE COMUNICAR COM SUA<br/>
-                        EMPRESA!
-                    </p>
-                    <div class="flex space-x-6 text-3xl text-blue-600">
-                        <button onclick="redirect('https://teams.microsoft.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logoteams.png" alt="Ícone Microsoft Teams" class="w-8 h-8"/></button>
-                        <button onclick="redirect('https://web.whatsapp.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logowpp.png" alt="Ícone WhatsApp" class="w-8 h-8"/></button>
-                        <button onclick="redirect('https://discord.com/')"><img src="./tcc/telas/Nova pasta/assets/imagens/logodc.png" alt="Ícone Discord" class="w-8 h-8"/></button>
-                    </div>
-                </div>
-                <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)]">
-                    <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4">
-                        GERENCIAR CONTAS
-                    </h3>
-                    <p class="text-[#3a6a3a] text-sm font-normal mb-6 leading-relaxed">
-                        CLIQUE EM ACESSAR<br/>
-                        PARA GERENCIAR AS<br/>
-                        CONTAS.
-                    </p>
-                    <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8">
-                        ACESSAR
+        <!-- Main content: match sizing/layout from início ADM -->
+        <main class="flex-1 flex flex-col md:flex-row gap-6 p-6 items-center"> <!-- Changed items-stretch to items-center -->
+          <!-- Left column (1/3) -->
+          <div class="flex flex-col gap-6 md:w-1/3">
+            <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)] h-[calc((100vh-180px)/2)] flex flex-col justify-between">
+  <div class="card-text-center"> <!-- ADICIONADO: centraliza somente texto -->
+    <h2 class="text-black text-xl font-orbitron mb-3 leading-tight">
+      BEM-VINDO A<br/>HIGH METAS!
+    </h2>
+    <p class="text-black text-xs font-normal mb-6 leading-tight">
+      ACESSE AS PLATAFORMAS PARA<br/>
+      SE COMUNICAR COM SUA<br/>
+      EMPRESA!
+    </p>
+  </div>
+
+  <div class="flex space-x-6 text-3xl text-blue-600"> <!-- mantém botões à esquerda -->
+    <button onclick="redirect('https://teams.microsoft.com/')"><img src="imagens/logoteams.png" alt="Ícone Microsoft Teams" class="w-8 h-8"/></button>
+    <button onclick="redirect('https://web.whatsapp.com/')"><img src="imagens/logowpp.png" alt="Ícone WhatsApp" class="w-8 h-8"/></button>
+    <button onclick="redirect('https://discord.com/')"><img src="imagens/logodc.png" alt="Ícone Discord" class="w-8 h-8"/></button>
+  </div>
+</div>
+            <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)] text-[#3a6a3a] h-[calc((100vh-180px)/2)] flex flex-col items-center justify-between"> <!-- Adjusted height calculation -->
+              <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4 w-fit">
+                GERENCIAR CONTAS
+              </h3>
+              <p class="text-[#3a6a3a] text-sm font-normal mb-6 leading-relaxed text-center">
+                CLIQUE EM ACESSAR<br/>
+                PARA GERENCIAR AS<br/>
+                CONTAS.
+              </p>
+              <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8" onclick="redirect('gerenciamentoconta.html')">
+                ACESSAR
+              </button>
+            </div>
+          </div>
+
+          <!-- vertical divider -->
+          <div class="hidden md:block w-1 bg-[#2a5a2a] rounded h-[calc(100vh-120px)] mx-4" aria-hidden="true"></div>
+
+          <!-- Right column (2/3) -->
+          <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)] text-[#3a6a3a] md:w-2/3 flex flex-col items-center h-[calc(100vh-120px)]">
+            <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4 w-fit">
+              GERENCIAR<br/>METAS E OKRS
+            </h3>
+           <div class="w-full max-w-md mb-6">
+    <canvas id="graficoMetasCEO" width="400" height="200"></canvas>
+</div>
+            <p class="text-[#3a6a3a] text-sm font-normal leading-relaxed mb-6 text-center">
+              CLIQUE EM "ACESSAR" PARA GERENCIAR<br/>
+              AS METAS E OKR'S DOS FUNCIONARIOS
+            </p>
+            <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8" onclick="redirect('gerenciamentometaseokrs.html')">
+              ACESSAR
+            </button>
+          </div>
+        </main>
+    </main>
+    <!-- Chat Interface -->
+    <div class="fixed bottom-4 right-4 z-50 flex items-end">
+        <div id="chatWindow" class="hidden flex flex-col w-80 h-96 bg-[#4c4c4c] text-white rounded-xl shadow-lg mr-3 overflow-hidden">
+            <div class="px-4 py-3 bg-[#272727] text-sm font-semibold border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <span>Assistente Virtual</span>
+                    <button id="chatClose" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
                     </button>
                 </div>
             </div>
-            <div class="bg-[#dbe6d5] rounded-xl p-6 shadow-[4px_4px_4px_rgba(0,0,0,0.25)] w-full md:w-1/2 border-l border-[#3a6a3a] mt-6 md:mt-0">
-                <h3 class="text-[#3a6a3a] text-lg font-orbitron mb-3 underline decoration-[#3a6a3a] decoration-2 underline-offset-4">
-                    GERENCIAR<br/>METAS E OKRS
-                </h3>
-                <img src="https://placehold.co/300x120/png?text=OKR+Diagram" alt="Diagrama OKR" class="mb-6"/>
-                <p class="text-[#3a6a3a] text-sm font-normal leading-relaxed mb-6">
-                    CLIQUE EM "ACESSAR" PARA GERENCIAR<br/>
-                    AS METAS E OKR'S DOS FUNCIONARIOS
-                </p>
-                <button class="bg-[#2f5a2f] text-white text-sm font-normal rounded-md py-2 px-8">
-                    ACESSAR
-                </button>
+            <div id="chatMessages" class="flex-1 p-4 overflow-auto text-sm space-y-3 bg-[#272727]">
+                <!-- mensagens aparecerão aqui -->
             </div>
-        </section>
-    </main>
+            <div class="p-3 bg-[#4c4c4c] border-t border-gray-700">
+                <div class="flex items-center gap-2">
+                    <input 
+                        id="chatInput" 
+                        type="text" 
+                        placeholder="Digite sua mensagem..." 
+                        class="flex-1 rounded-full px-4 py-2 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-[#dedede]"
+                    />
+                    <button id="chatSend" class="w-10 h-10 rounded-full bg-[#000000] text-white flex items-center justify-center hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
 
-    <div class="fixed bottom-2 right-2 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-xs font-bold select-none">
-        AI
+        <button id="chatToggle" class="w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-colors">
+            <img src="imagens/imagem_2025-10-20_203515410-fotor-bg-remover-20251020203533.png" alt="">
+        </button>
     </div>
-    </div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
 
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
 
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
-   </style>
-
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
-
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
-
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
-   </script>
-  </div>
     <script>
 function redirect(url) {
     window.location.href = url;

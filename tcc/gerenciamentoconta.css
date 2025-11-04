@@ -102,6 +102,22 @@ body {
   background-color: #5a7a64;
 }
 
+/* botão SAIR unificado (igual ao configceo) */
+.logout-btn {
+  background-color: #7f9a8f;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  align-self: center;
+  margin-top: 2rem;
+}
+
 /* Accounts panel */
 .accounts-panel {
   width: 16rem;

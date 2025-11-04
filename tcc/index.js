@@ -17,21 +17,21 @@ app.use(express.json());
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Servir os arquivos HTML e JS
+// Servir arquivos estáticos (HTML, JS, CSS)
 app.use(express.static(__dirname));
 
 // ====== Banco de dados ======
 const sqlite = sqlite3.verbose();
 const db = new sqlite3.Database("./banco.db");
 
-// Criar tabelas
+// Criação das tabelas
 db.serialize(() => {
   db.run(`CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT,
     email TEXT UNIQUE,
     senha TEXT,
-    cargo TEXT DEFAULT 'Administrador',
+    cargo TEXT DEFAULT 'CEO',
     confirmado INTEGER DEFAULT 0,
     codigo_confirmacao TEXT,
     expira_em INTEGER,
@@ -39,34 +39,16 @@ db.serialize(() => {
     foto TEXT DEFAULT ''
   )`);
 
-  // Tabela com coluna para conteúdo do CSV
-  db.run(`
-    CREATE TABLE IF NOT EXISTS arquivos_csv (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nome TEXT NOT NULL,
-      caminho TEXT NOT NULL,
-      conteudo TEXT,
-      data_upload DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `, (err) => {
-    if (err) {
-      console.error("❌ Erro ao criar tabela arquivos_csv:", err.message);
-    } else {
-      console.log("✅ Tabela arquivos_csv criada/verificada");
-      
-      // Adiciona a coluna conteudo se não existir
-      db.run(`ALTER TABLE arquivos_csv ADD COLUMN conteudo TEXT`, (err) => {
-        if (err && !err.message.includes('duplicate column name')) {
-          console.error("❌ Erro ao adicionar coluna conteudo:", err.message);
-        } else {
-          console.log("✅ Coluna 'conteudo' verificada/adicionada");
-        }
-      });
-    }
-  });
+  db.run(`CREATE TABLE IF NOT EXISTS arquivos_csv (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    caminho TEXT NOT NULL,
+    conteudo TEXT,
+    data_upload DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
 });
 
-// ====== Configuração do envio de e-mails ======
+// ====== Configuração de e-mail ======
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -75,10 +57,9 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// ====== Cadastro padrão (com envio de e-mail) ======
+// ====== Cadastro ======
 app.post("/register", async (req, res) => {
   const { nome, email, senha, confirmacao_senha } = req.body;
-
   if (!nome || !email || !senha || !confirmacao_senha)
     return res.status(400).json({ erro: "Preencha todos os campos" });
 
@@ -93,7 +74,7 @@ app.post("/register", async (req, res) => {
     db.run(
       `INSERT INTO usuarios (nome, email, senha, cargo, confirmado, codigo_confirmacao, expira_em)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [nome, email, senhaHash, "Administrador", 0, codigo, expira],
+      [nome, email, senhaHash, "CEO", 0, codigo, expira],
       (err) => {
         if (err) return res.status(400).json({ erro: "E-mail já cadastrado" });
 
@@ -108,7 +89,7 @@ app.post("/register", async (req, res) => {
             if (error)
               return res.status(500).json({ erro: "Erro ao enviar e-mail: " + error.message });
 
-            res.json({ mensagem: "✅ Usuário cadastrado! Verifique seu e-mail para confirmar a conta." });
+            res.json({ mensagem: "✅ Usuário cadastrado! Verifique seu e-mail para confirmar." });
           }
         );
       }
@@ -118,7 +99,7 @@ app.post("/register", async (req, res) => {
   }
 });
 
-// ====== Confirmar conta ======
+// ====== Confirmar Conta ======
 app.post("/confirmar", (req, res) => {
   const { email, codigo } = req.body;
 
@@ -139,7 +120,7 @@ app.post("/confirmar", (req, res) => {
   });
 });
 
-// ====== Reenviar código de confirmação ======
+// ====== Reenviar Código ======
 app.post("/reenviar-codigo", (req, res) => {
   const { email } = req.body;
 
@@ -175,7 +156,7 @@ app.post("/reenviar-codigo", (req, res) => {
   });
 });
 
-// ====== Cadastro via painel admin (já confirmado) ======
+// ====== Cadastro via Admin ======
 app.post("/admin/adicionar-conta", async (req, res) => {
   const { nome, email, senha, confirmacao_senha, cargo } = req.body;
 
@@ -200,7 +181,7 @@ app.post("/admin/adicionar-conta", async (req, res) => {
   }
 });
 
-// ====== Login (somente após confirmação) ======
+// ====== Login (com redirecionamento) ======
 app.post("/login", (req, res) => {
   const { email, senha } = req.body;
 
@@ -213,33 +194,17 @@ app.post("/login", (req, res) => {
     const ok = await bcrypt.compare(senha, user.senha);
     if (!ok) return res.status(400).json({ erro: "Senha incorreta" });
 
-    const token = jwt.sign({ id: user.id, email: user.email }, "segredo", { expiresIn: "1h" });
-    res.json({ mensagem: "Login realizado com sucesso!", token });
-  });
-});
+    const token = jwt.sign(
+      { id: user.id, email: user.email, cargo: user.cargo },
+      "segredo",
+      { expiresIn: "1h" }
+    );
 
-// ====== Listar, buscar e atualizar observação ======
-app.get("/listar-usuarios", (req, res) => {
-  db.all(`SELECT id, nome, email, cargo, observacao, foto FROM usuarios ORDER BY id DESC`, [], (err, rows) => {
-    if (err) return res.status(500).json({ erro: err.message });
-    res.json(rows);
-  });
-});
-
-app.get("/usuario/:id", (req, res) => {
-  db.get(`SELECT id, nome, email, cargo, observacao, foto FROM usuarios WHERE id = ?`, [req.params.id], (err, user) => {
-    if (err) return res.status(500).json({ erro: err.message });
-    if (!user) return res.status(404).json({ erro: "Usuário não encontrado" });
-    res.json(user);
-  });
-});
-
-app.post("/usuario/:id/observacao", (req, res) => {
-  const { observacao } = req.body;
-  db.run(`UPDATE usuarios SET observacao = ? WHERE id = ?`, [observacao, req.params.id], function (err) {
-    if (err) return res.status(500).json({ erro: err.message });
-    if (this.changes === 0) return res.status(404).json({ erro: "Usuário não encontrado" });
-    res.json({ mensagem: "✅ Observação salva com sucesso!" });
+    res.json({
+      mensagem: "Login realizado com sucesso!",
+      token,
+      cargo: user.cargo
+    });
   });
 });
 
@@ -556,6 +521,56 @@ app.use((err, req, res, next) => {
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/gerenciamentoconta", (req, res) => res.sendFile(path.join(__dirname, "gerenciamentoconta.html")));
 app.get("/gerenciamentometaseokrs", (req, res) => res.sendFile(path.join(__dirname, "gerenciamentometaseokrs.html")));
+
+// ====== Buscar dados do usuário pelo ID ======
+app.get("/usuario/:id", (req, res) => {
+  const { id } = req.params;
+  db.get(`SELECT id, nome, email, cargo, foto, observacao FROM usuarios WHERE id = ?`, [id], (err, row) => {
+    if (err) {
+      console.error("Erro ao buscar usuário:", err);
+      return res.status(500).json({ erro: "Erro ao buscar usuário" });
+    }
+    if (!row) return res.status(404).json({ erro: "Usuário não encontrado" });
+    res.json(row);
+  });
+});
+// ====== Listar todos os usuários ======
+app.get("/listar-usuarios", (req, res) => {
+  db.all(`SELECT id, nome, email, cargo, foto FROM usuarios ORDER BY id DESC`, [], (err, rows) => {
+    if (err) {
+      console.error("Erro ao listar usuários:", err);
+      return res.status(500).json({ erro: "Erro ao listar usuários" });
+    }
+    res.json(rows);
+  });
+});
+// ====== Salvar/atualizar observação do usuário ======
+app.post("/usuario/:id/observacao", (req, res) => {
+  const { id } = req.params;
+  const { observacao } = req.body;
+
+  if (!observacao && observacao !== "") {
+    return res.status(400).json({ erro: "Nenhuma observação informada." });
+  }
+
+  db.run(
+    `UPDATE usuarios SET observacao = ? WHERE id = ?`,
+    [observacao, id],
+    function (err) {
+      if (err) {
+        console.error("Erro ao atualizar observação:", err);
+        return res.status(500).json({ erro: "Erro ao salvar observação." });
+      }
+
+      if (this.changes === 0) {
+        return res.status(404).json({ erro: "Usuário não encontrado." });
+      }
+
+      res.json({ mensagem: "✅ Observação salva com sucesso!" });
+    }
+  );
+});
+
 
 // ====== Iniciar servidor ======
 const PORT = process.env.PORT || 4000;

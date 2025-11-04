@@ -38,7 +38,7 @@
         </button>
       </li>
     </ul>
-    <button class="logout flex items-center justify-center gap-2 mt-4 px-3 py-2 text-white rounded">
+    <button class="logout-btn flex items-center justify-center gap-2 mt-4 px-3 py-2 text-white rounded">
       <span>SAIR</span> <i class="fas fa-sign-out-alt"></i>
     </button>
   </aside>
@@ -47,7 +47,7 @@
   <main class="flex-grow p-8">
     <header class="flex items-center gap-3 mb-8">
       <div class="text-4xl font-black select-none" style="font-family: 'Georgia', serif; letter-spacing:-5px; line-height:1;">
-        <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Logo" width="50" height="50"/>
+        <img src="imagens/logo sem fundo.png" alt="Logo" width="50" height="50"/>
       </div>
       <h1 class="text-2xl font-light tracking-wide">CONFIGURAÇÕES</h1>
     </header>
@@ -59,15 +59,18 @@
           <path d="M40 41l-8 6-8-6"/>
         </svg>
       </div>
-      <div class="text-center">
-        <p class="border-b border-black pb-1 w-32 mx-auto font-medium">NOME</p>
-        <div class="flex justify-center items-center gap-1 mt-1 relative w-32 mx-auto">
-          <span>CEO</span>
-          <svg class="w-4 h-4 stroke-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <rect x="6" y="11" width="12" height="7" rx="2" ry="2"/>
-            <path d="M8 11V7a4 4 0 118 0v4"/>
-          </svg>
-        </div>
+     <div class="text-center">
+  <p id="userName" class="border-b border-black pb-1 w-32 mx-auto font-medium">Carregando...</p>
+  <div class="flex justify-center items-center gap-1 mt-1 relative w-32 mx-auto">
+    <span id="userRole">Carregando...</span>
+    <svg class="w-4 h-4 stroke-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <rect x="6" y="11" width="12" height="7" rx="2" ry="2"/>
+      <path d="M8 11V7a4 4 0 118 0v4"/>
+    </svg>
+   </div>
+</div>
+
+
       </div>
 
       <!-- Seleção de Cores -->
@@ -84,95 +87,27 @@
     <hr class="border-gray-300 mb-8" />
   </main>
 
-  </div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
-
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
-
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
-   </style>
-
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
-
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
-
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
-   </script>
-  </div>
+  
   <script src="./configceo.js"></script>
   <script>
     function redirect(url) {
       window.location.href = url;
     }
+  </script>
+
+  <!-- ===== Logout: mantido no HTML para evitar duplicação ===== -->
+  <script>
+    // função de logout (remove token e redireciona)
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'index.html';
+    }
+
+    // conecta evento após DOM carregar
+    document.addEventListener('DOMContentLoaded', () => {
+      const logoutBtn = document.querySelector('.logout-btn, .logout');
+      if (logoutBtn) logoutBtn.addEventListener('click', logout);
+    });
   </script>
 </body>
 </html>

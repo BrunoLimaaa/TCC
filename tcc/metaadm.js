@@ -1,63 +1,107 @@
-const colorButtons = document.querySelectorAll('.rounded-full');
+// Substitua todo o conteúdo do arquivo por este. Versão simples e robusta,
+// inspirada em inicioadm.js: aplica só o fundo da sidebar e mantém o item
+// ativo ('.nav-link.active') com destaque fixo.
+(function(){
+  const HIGHLIGHT_BG = '#a8b5ae'; // cor do destaque que você pediu
+  const LOGOUT_BG = '#6a8a74';
 
-const colorMap = {
-  'rgb(253, 224, 71)': '#fde047',
-  'rgb(30, 35, 122)': '#1e237a',
-  'rgb(176, 79, 79)': '#b04f4f',
-  'rgb(53, 90, 63)': '#355a3f'
-};
-
-colorButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    const bgColor = getComputedStyle(button).backgroundColor;
-    const hexColor = colorMap[bgColor];
-    if (hexColor) {
-      localStorage.setItem('themeColor', hexColor);
-      applyThemeColor();
-    }
-  });
-});
-
-function applyThemeColor() {
-  let color = localStorage.getItem('themeColor');
-  if (!color) color = '#b7c6bb'; // cor padrão
-
-  // Mapeia nomes do Tailwind para hex
-  const tailwindColors = {
-    'yellow-300': '#fde047',
-    '#fde047': '#fde047',
-    '#1e237a': '#1e237a',
-    '#b04f4f': '#b04f4f',
-    '#355a3f': '#355a3f'
+  const cardMap = {
+    '#fce442': '#FFF6B3',
+    '#1c5c8c': '#AEB4F5',
+    '#d4534e': '#E8BAB9',
+    '#e6eddf': '#e6eddf'
   };
-  if (tailwindColors[color]) color = tailwindColors[color];
 
-  const sidebar = document.querySelector('.sidebar');
-  const destaqueBtn = document.querySelector('.sidebar .nav-link.active button');
-  const sairBtn = document.querySelector('.btn-sair');
-  const allSidebarBtns = document.querySelectorAll('.sidebar .nav-link button');
+  function normalize(h){ return (h || '').toString().trim().toLowerCase(); }
+  function toneFor(hex){ return cardMap[normalize(hex)] || hex || '#b7c6bb'; }
 
-  // Aplica cor na sidebar
-  if (sidebar) sidebar.style.setProperty('background-color', color, 'important');
-
-  // Todos os botões da sidebar recebem a cor do tema, exceto o ativo
-  allSidebarBtns.forEach(btn => {
-    if (btn !== destaqueBtn) {
-      btn.style.setProperty('background-color', color, 'important');
-      btn.style.setProperty('color', '#000', 'important');
-      btn.style.setProperty('font-weight', 'normal', 'important');
+  function contrastFor(hex){
+    if(!hex) return '#000';
+    // aceita formatos rgb(...) também
+    if (hex.startsWith('rgb')) {
+      const nums = hex.replace(/rgba?\(|\)|\s/g,'').split(',');
+      const r = +nums[0], g = +nums[1], b = +nums[2];
+      const lum = 0.2126*(r/255) + 0.7152*(g/255) + 0.0722*(b/255);
+      return lum > 0.6 ? '#000' : '#fff';
     }
-  });
-
-  // Mantém o botão METAS sempre em destaque
-  if (destaqueBtn) {
-    destaqueBtn.style.setProperty('background-color', '#a9b6af', 'important');
-    destaqueBtn.style.setProperty('color', '#fff', 'important');
-    destaqueBtn.style.setProperty('font-weight', '600', 'important');
+    if(!hex.startsWith('#')) return '#000';
+    let h = hex.slice(1);
+    if(h.length === 3) h = h.split('').map(c=>c+c).join('');
+    const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+    const lum = 0.2126*(r/255) + 0.7152*(g/255) + 0.0722*(b/255);
+    return lum > 0.6 ? '#000' : '#fff';
   }
 
-  // Mantém o botão SAIR sempre verde
-  if (sairBtn) sairBtn.style.setProperty('background-color', '#6a8a74', 'important');
-}
+  function applyThemeColor() {
+    const raw = (localStorage.getItem('themeColor') || '#b7c6bb').toLowerCase();
+    const cardMap = {
+      '#fce442': '#FFF6B3',
+      '#1c5c8c': '#AEB4F5',
+      '#d4534e': '#E8BAB9',
+      '#e6eddf': '#e6eddf'
+    };
+    const sidebarTone = cardMap[raw] || raw;
+    const highlight = raw;
 
-window.addEventListener('DOMContentLoaded', applyThemeColor);
+    function isDark(hex){
+      try {
+        let h = (hex||'').replace('#','');
+        if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+        const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+        const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+        return lum < 0.6;
+      } catch { return false; }
+    }
+
+    const sidebar = document.querySelector('aside.sidebar') || document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.setProperty('background-color', sidebarTone, 'important');
+
+    const destaque = Array.from(sidebar.querySelectorAll('a, button, li, .nav-link'))
+      .find(el => (el.textContent||'').toUpperCase().includes('METAS'));
+
+    const logoutBtn = sidebar.querySelector('.logout-btn');
+
+    Array.from(sidebar.querySelectorAll('a, button, li, .nav-link')).forEach(el => {
+      if (el === destaque) return;
+      if (el === logoutBtn) return;
+      el.style.setProperty('background-color', sidebarTone, 'important');
+      el.style.setProperty('color', isDark(sidebarTone) ? '#fff' : '#000', 'important');
+      el.style.setProperty('font-weight', '400', 'important');
+    });
+
+    const highlightText = isDark(highlight) ? '#fff' : '#000';
+    if (destaque) {
+      destaque.style.setProperty('background-color', highlight, 'important');
+      destaque.style.setProperty('color', highlightText, 'important');
+      destaque.style.setProperty('font-weight', '600', 'important');
+    }
+    if (logoutBtn) {
+      logoutBtn.style.setProperty('background-color', highlight, 'important');
+      logoutBtn.style.setProperty('color', highlightText, 'important');
+      logoutBtn.style.setProperty('font-weight', '600', 'important');
+    }
+  }
+
+  // Chama no carregamento e quando localStorage mudar
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      applyThemeColor();
+    });
+  } else {
+    applyThemeColor();
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'themeColor') applyThemeColor();
+  });
+
+  // expõe função para uso manual / console
+  window.applySidebarTheme = applyThemeColor;
+  window.setThemeColor = function(hex){
+    if (!hex) return;
+    localStorage.setItem('themeColor', hex);
+    applyThemeColor();
+  };
+})();
+

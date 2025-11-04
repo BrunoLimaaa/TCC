@@ -1,83 +1,20 @@
+(function(){
 // ================= Sidebar =================
 const sidebar = document.querySelector('.sidebar');
-const destaqueBtn = document.querySelector('.sidebar button.active'); // GERENCIAMENTO DE METAS E OKR'S
-const sairBtn = document.querySelector('.logout'); // botão SAIR
+// destaqueBtn removido — vamos detectar o botão pelo texto dele em runtime
+const sairBtn = document.querySelector('.logout-btn');
 const allSidebarBtns = document.querySelectorAll('.sidebar ul li button');
-const cors = require("cors");
-app.use(cors());
-
-// ========== Excluir CSV ==========
-app.post("/delete-csv", (req, res) => {
-  const { nome } = req.body;
-  if (!nome) return res.status(400).json({ erro: "Nome do arquivo não informado." });
-
-  const filePath = path.join(uploadDir, nome);
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ erro: "Arquivo não encontrado no servidor." });
-  }
-
-  try {
-    // Remove arquivo físico
-    fs.unlinkSync(filePath);
-
-    // Remove registro do banco
-    db.run("DELETE FROM arquivos_csv WHERE nome = ?", [nome], (err) => {
-      if (err) {
-        console.error("Erro ao excluir no banco:", err.message);
-        return res.status(500).json({ erro: "Erro ao excluir no banco." });
-      }
-
-      console.log(`🗑️ Arquivo ${nome} excluído com sucesso.`);
-      res.json({ mensagem: `Arquivo ${nome} excluído com sucesso.` });
-    });
-  } catch (err) {
-    res.status(500).json({ erro: "Erro ao excluir arquivo: " + err.message });
-  }
-});
 
 function applySidebarColor() {
-  const savedColor = localStorage.getItem('sidebarColor') || '#b7c6bb';
-  if (sidebar) sidebar.style.backgroundColor = savedColor;
-
-  if (destaqueBtn) {
-    destaqueBtn.style.backgroundColor = '#a9b6af';
-    destaqueBtn.style.color = '#000';
-    destaqueBtn.style.fontWeight = '600';
-  }
-
-  if (sairBtn) {
-    sairBtn.style.backgroundColor = '#6a8a74';
-  }
+  // delega para a função que já aplica cor apenas na sidebar
+  applySidebarFromThemeColor();
 }
 
 function applyThemeColor() {
-  let color = localStorage.getItem('themeColor') || '#b7c6bb';
-  const tailwindColors = {
-    'yellow-300': '#fde047',
-    '#fde047': '#fde047',
-    '#1e237a': '#1e237a',
-    '#b04f4f': '#b04f4f',
-    '#355a3f': '#355a3f'
-  };
-  if (tailwindColors[color]) color = tailwindColors[color];
-
-  if (sidebar) sidebar.style.setProperty('background-color', color, 'important');
-
-  allSidebarBtns.forEach(btn => {
-    if (btn !== destaqueBtn) {
-      btn.style.setProperty('background-color', color, 'important');
-      btn.style.setProperty('color', '#000', 'important');
-      btn.style.setProperty('font-weight', 'normal', 'important');
-    }
-  });
-
-  if (destaqueBtn) {
-    destaqueBtn.style.setProperty('background-color', '#a9b6af', 'important');
-    destaqueBtn.style.setProperty('color', '#000', 'important');
-    destaqueBtn.style.setProperty('font-weight', '600', 'important');
-  }
-
-  if (sairBtn) sairBtn.style.setProperty('background-color', '#6a8a74', 'important');
+  // Antes esta função mudava TODO o layout. Agora delega apenas à função
+  // que altera exclusivamente a sidebar, para garantir que o resto da página
+  // permaneça com fundo branco.
+  applySidebarFromThemeColor();
 }
 
 function setSidebarColor(color) {
@@ -176,5 +113,88 @@ document.getElementById("createChartBtn").addEventListener("click", function(){
 
 // ================= Inicialização =================
 window.addEventListener('DOMContentLoaded', () => {
-  applyThemeColor();
+  protegerPagina();
+  applySidebarFromThemeColor(); // apenas a sidebar receberá a cor
 });
+
+// ====== Protege a página ======
+function protegerPagina() {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    window.location.href = 'index.html';
+  }
+}
+
+// Mapeamento: cor selecionada (original) -> tonalidade dos cards/sidebar
+const cardMap = {
+  '#fce442': '#FFF6B3',
+  '#1c5c8c': '#AEB4F5',
+  '#d4534e': '#E8BAB9',
+  '#e6eddf': '#e6eddf'
+};
+
+// Apenas atualiza a sidebar e os botões dentro dela (não altera cards nem o restante da página)
+function applySidebarFromThemeColor() {
+  const original = (localStorage.getItem('themeColor') || '#b7c6bb').toLowerCase();
+  const cardMap = {
+    '#fce442': '#FFF6B3',
+    '#1c5c8c': '#AEB4F5',
+    '#d4534e': '#E8BAB9',
+    '#e6eddf': '#e6eddf'
+  };
+  const tone = cardMap[original] || original;
+
+  if (sidebar) {
+    sidebar.style.setProperty('background-color', tone, 'important');
+  }
+
+  const sidebarButtons = document.querySelectorAll('.sidebar button, .sidebar a');
+  sidebarButtons.forEach(btn => {
+    const text = (btn.textContent || '').trim().toUpperCase();
+
+    // Botão específico de GERENCIAMENTO DE METAS E OKR'S recebe destaque
+    const isGerenciamento = text.includes('GERENCIAMENTO') && text.includes('METAS');
+
+    if (isGerenciamento) {
+      btn.style.setProperty('background-color', '#a9b6af', 'important');
+      btn.style.setProperty('color', '#000', 'important');
+      btn.style.setProperty('font-weight', '600', 'important');
+      btn.style.setProperty('border-radius', '0.75rem', 'important');
+      return;
+    }
+
+    // logout mantém tom escuro
+    if (btn.classList.contains('logout') || btn.classList.contains('logout-btn')) {
+      btn.style.setProperty('background-color', '#6a8a74', 'important');
+      btn.style.setProperty('color', '#fff', 'important');
+      btn.style.setProperty('font-weight', '600', 'important');
+      return;
+    }
+    // botões normais seguem o tom escolhido
+    btn.style.setProperty('background-color', tone, 'important');
+    btn.style.setProperty('color', '#000', 'important');
+    btn.style.setProperty('font-weight', '400', 'important');
+  });
+}
+
+// Substitui handlers antigos por um handler seguro que apenas afeta a sidebar.
+// Seleciona todos os elementos com data-color para serem botões de cor.
+const colorButtons = document.querySelectorAll('[data-color]');
+if (colorButtons && colorButtons.length) {
+  colorButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const hexColor = button.dataset.color;
+      if (hexColor) {
+        localStorage.setItem('themeColor', hexColor);
+        applySidebarFromThemeColor();
+      }
+    });
+  });
+}
+
+// Garante que no carregamento apenas a sidebar receba o tema
+window.addEventListener('DOMContentLoaded', () => {
+  applySidebarFromThemeColor();
+  // NÃO aplicar tema a outros elementos aqui
+});
+})();

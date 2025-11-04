@@ -13,7 +13,7 @@
   <body class="m-0 p-0 bg-white min-h-screen flex flex-col">
     <header class="flex items-center border-b border-gray-300 px-4 py-2 select-none">
       <div class="flex items-center space-x-1 font-mont-alt text-3xl font-bold leading-none" style="letter-spacing: -0.1em;">
-        <span class="text-black"> <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
+        <span class="text-black"> <img src="imagens/logo sem fundo.png" alt="Descrição" width="50" height="50"/></span>
       </div>
       <h1 class="ml-3 text-black text-[1.5rem] font-light tracking-tight font-mont-alt">CONFIGURAÇÕES</h1>
     </header>
@@ -59,16 +59,16 @@
               height="120"
               class="rounded-full"
             />
-            <i class="fas fa-user-edit absolute bottom-1 right-1 text-black text-[0.9rem]"></i>
+                       <i class="fas fa-user-edit absolute bottom-1 right-1 text-black text-[0.9rem]"></i>
           </div>
-          <div class="mt-3 text-center font-mont-alt">
-            <p class="text-[1.25rem] border-b border-black inline-block pb-0.5 select-text">
-              NOME <i class="fas fa-lock text-[0.9rem]"></i>
-            </p>
-            <p class="text-[1.25rem] border-b border-black inline-block mt-1 select-text">
-             FUNCIONÁRIO <i class="fas fa-lock text-[0.9rem]"></i>
-            </p>
-          </div>
+  <div class="mt-4 flex flex-col items-center justify-center font-mont-alt space-y-1">
+       <p id="userName" class="text-[1.3rem] border-b border-black pb-1 px-2 text-center select-text">
+     Carregando... <i class="fas fa-lock text-[0.9rem]"></i>
+   </p>
+   <p id="userRole" class="text-[1.1rem] border-b border-black pb-1 px-2 text-center select-text text-gray-700">
+    Carregando... <i class="fas fa-lock text-[0.9rem]"></i>
+   </p>
+  </div>
         </section>
 
         <section class="flex flex-col items-center bg-[#f5f5f5] rounded-lg mx-auto my-8 px-8 py-4 max-w-[900px] w-full">
@@ -83,87 +83,18 @@
       </main>
     </div>
     </div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
-
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
-
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
-   </style>
-
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
-
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
-
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
+    <script>
+           // 🔹 BOTÃO DE SAIR - REDIRECIONA PARA index.html
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+     
+        // limpa dados de login se houver
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        // redireciona para a página inicial
+        window.location.href = 'index.html';
+      
+    });
+    
    </script>
   </div>
     <script>

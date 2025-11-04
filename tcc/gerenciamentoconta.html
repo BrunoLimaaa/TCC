@@ -17,7 +17,7 @@
   <!-- ===== Cabeçalho ===== -->
   <header class="header flex items-center justify-between p-4 border-b border-gray-300 bg-gray-50">
     <div class="flex items-center space-x-2">
-      <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="logo" width="50" height="50"/>
+      <img src="imagens/logo sem fundo.png" alt="logo" width="50" height="50"/>
       <span class="text-lg font-semibold">GERENCIAMENTO DE CONTA</span>
     </div>
 
@@ -34,12 +34,14 @@
     <!-- ==== Barra Lateral ==== -->
     <nav class="sidebar bg-gray-200 w-60 p-4 flex flex-col justify-between">
       <ul class="space-y-2">
-        <li><button onclick="redirect('inicioadm.html')" class="w-full text-left"><i class="fas fa-home"></i> INÍCIO</button></li>
-        <li><button onclick="redirect('configadm.html')" class="w-full text-left"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
-        <li><button class="active w-full text-left text-green-800"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
-        <li><button onclick="redirect('gerenciamentometaseokrs.html')" class="w-full text-left"><i class="fas fa-bullseye"></i> METAS E OKR'S</button></li>
+        <li><button onclick="redirect('inicioceo.html')" class="w-full text-left"><i class="fas fa-home"></i> INÍCIO</button></li>
+        <li><button onclick="redirect('configceo.html')" class="w-full text-left"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
+        <li><button class="redirect('gerenciamentoconta,html') active w-full text-left text-green-800"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
+        <li><button onclick="redirect('gerenciamentometaseokrs.html')" class="w-full text-left"><i class="fas fa-bullseye"></i>GERENCIAMENTO DE METAS E OKR'S</button></li>
       </ul>
-      <button class="logout text-left text-red-600"><i class="fas fa-sign-out-alt"></i> SAIR</button>
+      <button class="logout-btn flex items-center justify-center gap-2 mt-4 px-3 py-2 text-white rounded">
+        <span>SAIR</span> <i class="fas fa-sign-out-alt"></i>
+      </button>
     </nav>
 
     <!-- ==== Painéis Principais ==== -->
@@ -100,7 +102,7 @@
 
         <select id="cargo" class="w-full border rounded p-2 bg-white" required>
           <option value="">Selecione o cargo</option>
-          <option value="CEO">CEO</option>
+          <option value="Administrador">Administrador</option>
           <option value="Funcionário">Funcionário</option>
         </select>
 
@@ -112,90 +114,55 @@
     </div>
   </div>
 
-  </div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
-
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
-
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
+  <style>
+ 
+     .sidebar button {
+       width: 100%;
+       text-align: left;
+       padding: 0.5rem;
+       transition: all 0.2s;
+     }
+     
+     .sidebar button:not(.active):hover {
+       background-color: rgba(0,0,0,0.05);
+     }
+ 
+     .sidebar button.active {
+       background-color: #a9b6af !important;
+       font-weight: 600;
+     }
+ 
+    /* botão SAIR igual ao de configceo: fundo verde, texto branco, borda arredondada */
+    .logout-btn {
+      background: #7f9a8f;
+      color: #fff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
    </style>
 
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+  <!-- Adicione este script (logout movido do JS para o HTML) -->
+  <script>
+    // Função de logout: remove token e redireciona para a página de login
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'index.html';
+    }
 
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
+    // Conecta o botão de logout após o DOM carregar
+    document.addEventListener('DOMContentLoaded', () => {
+      const logoutBtn = document.querySelector('.logout-btn, .logout');
+      if (logoutBtn) logoutBtn.addEventListener('click', logout);
+    });
+  </script>
 
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
-
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
-
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
-   </script>
-  </div>
-
+  <script defer src="./gerenciamentoconta.js"></script>
 </body>
 </html>

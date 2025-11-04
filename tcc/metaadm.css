@@ -42,7 +42,7 @@ body {
 }
 
 /* Botão sair */
-.btn-sair {
+.logout-btn {
   background-color: #7f9a7f;
   color: white;
   font-size: 13px;
@@ -60,8 +60,18 @@ body {
   background-color: #2f6b33;
   color: white;
   border-radius: 0.375rem;
-  padding: 1rem 1.5rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  padding: 1.5rem 1rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-verde:hover {
+  transform: translateY(-2px);
 }
 
 /* Cartão upload */
@@ -69,12 +79,68 @@ body {
   background-color: #9bb3a3;
   color: white;
   border-radius: 0.375rem;
-  padding: 1rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  padding: 1.5rem 1rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-upload:hover {
+  transform: translateY(-2px);
 }
 
 /* Box dos gráficos */
 .chart-box {
-  border: 1px solid #2f6b33;
-  border-radius: 0.375rem;
+  border-radius: 0.75rem;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.chart-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* Estilos para os arquivos CSV */
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  background-color: #f9fafb;
+  transition: background-color 0.2s;
+}
+
+.file-item:hover {
+  background-color: #f3f4f6;
+}
+
+/* Ajustes para os gráficos */
+.chart-box canvas {
+  flex: 1;
+  min-height: 200px;
+  max-height: 250px;
+}
+
+/* Mensagem motivacional centralizada */
+.bg-yellow-50 {
+  background-color: #fefce8;
+}
+
+.bg-yellow-50 button {
+  transition: all 0.3s;
+}
+
+.bg-yellow-50 button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }

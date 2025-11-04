@@ -6,6 +6,7 @@
   <title>Gerenciamento de Metas e OKR's</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="./gerenciamentometaseokrsadm.css">
   <style>
     .sidebar {
       background-color: #b7c6bb;
@@ -325,13 +326,16 @@
       max-height: 400px;
       overflow: auto;
     }
+    #barralateral{
+      height: 20%;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body class="bg-white text-black">
-  <header class="bg-gray-800 text-white p-4 flex items-center">
-    <img src="./tcc/telas/Nova pasta/assets/imagens/logo sem fundo.png" alt="" width="50" height="50">
+  <header class="bg-white text-black p-4 flex items-center border-2 border-black">
+    <img src="imagens/logo sem fundo.png" alt="" width="50" height="50">
     <p class="ml-4 text-xl font-bold">Gerenciamento de Metas e OKR</p>
   </header>
   
@@ -339,12 +343,20 @@
   <!-- Sidebar -->
   <aside class="sidebar flex flex-col p-4">
     <ul>
-      <li><button type="button" onclick="redirect('inicioceo.html')"><i class="fas fa-home"></i> INICIO</button></li>
-      <li><button type="button" onclick="redirect('configceo.html')"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
-      <li><button type="button" onclick="redirect('gerenciamentoconta.html')"><i class="fas fa-users"></i> GERENCIAMENTO DE CONTA</button></li>
-      <li><button type="button" onclick="redirect('gerenciamentometaseokrs.html')" class="active"><i class="fas fa-bullseye"></i> GERENCIAMENTO DE METAS E OKR'S</button></li>
+      <li><button type="button" onclick="redirect('inicioadm.html')"><i class="fas fa-home"></i> INICIO</button></li>
+      <li><button type="button" onclick="redirect('configadm.html')"><i class="fas fa-cog"></i> CONFIGURAÇÕES</button></li>
+   
+      <li><button type="button" onclick="redirect('gerenciamentometaseokrsadm.html')" class="active"><i class="fas fa-bullseye"></i> GERENCIAMENTO DE METAS E OKR'S</button></li>
+      <li class="flex items-center space-x-2 cursor-pointer text-black">
+       <i class="fas fa-project-diagram text-black text-lg"></i>
+       <button onclick="redirect('okrsadm.html')" class="text-black">OKR'S</button>
+      </li>
+      <li class="flex items-center space-x-2 cursor-pointer text-black">
+       <i class="fas fa-chart-line text-black text-lg"></i>
+       <button onclick="redirect('metaadm.html')" class="text-black">METAS</button>
+      </li>
     </ul>
-    <button type="button" class="logout"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
+    <button type="button" class="logout-btn"><span>SAIR</span> <i class="fas fa-sign-out-alt"></i></button>
   </aside>
 
   <!-- Conteúdo principal -->
@@ -358,21 +370,14 @@
 
     <div class="flex flex-1 overflow-hidden">
       <!-- Lista lateral -->
-      <section class="w-users border-r p-4 space-y-4 overflow-y-auto">
-        <div class="user-item">
-          <img class="user-img" src="https://placehold.co/32x32/png?text=User+1" alt="User"/>
-          <div class="user-text">
-            <p class="user-name">Elisvaldo Jesuino</p>
-            <p class="user-role">Funcionário</p>
-          </div>
+      <section class="w-users border-r p-4 space-y-4 overflow-y-auto" id="userList">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-lg">Usuários</h3>
+          <button id="refreshUsersBtn" class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition-all">
+            <i class="fas fa-sync-alt"></i> Atualizar
+          </button>
         </div>
-        <div class="user-item">
-          <img class="user-img" src="https://placehold.co/32x32/png?text=User+2" alt="User"/>
-          <div class="user-text">
-            <p class="user-name">Silvana da Silva</p>
-            <p class="user-role">Funcionário</p>
-          </div>
-        </div>
+        <!-- Os usuários aparecerão aqui dinamicamente -->
       </section>
 
       <!-- Painel central -->
@@ -458,7 +463,7 @@
       </section>
 
       <!-- Área lateral: arquivos CSV -->
-      <aside class="w-files p-6 space-y-3">
+      <section id="barralateral" class="w-files p-6 space-y-3">
         <div class="files-header">
           <span>ARQUIVOS</span>
           <span>.CSV</span>
@@ -480,27 +485,203 @@
         <button type="button" id="debugBtn" class="mt-2 bg-gray-600 text-white py-2 px-3 rounded-lg hover:bg-gray-700 transition-all text-xs">
           <i class="fas fa-bug"></i> Debug
         </button>
-      </aside>
+      </section>
     </div>
   </main>
 </div>
 
+<script>
+/* Minimal sidebar-only theme helper.
+   Mantém TODO o resto da página intacto (fundo branco).
+   Não colore cards, sections ou botões fora da sidebar.
+*/
+(function(){
+  // evita redeclaração se outro script já criou o objeto global
+  if (!window._gmok_sidebar) window._gmok_sidebar = document.querySelector('.sidebar');
+  const sidebar = window._gmok_sidebar;
+  const HIGHLIGHT_BG = '#a9b6af'; // destaque para o botão ativo desejado
+  const LOGOUT_BG = '#6a8a74';
+
+  function getTone(hex) {
+    if (!hex) return '#b7c6bb';
+    const map = {
+      '#fce442': '#FFF6B3',
+      '#1c5c8c': '#AEB4F5',
+      '#d4534e': '#E8BAB9',
+      '#e6eddf': '#e6eddf'
+    };
+    return map[hex.toLowerCase()] || hex;
+  }
+
+  function getContrast(hex){
+    if(!hex) return '#000';
+    let r,g,b;
+    if(hex.startsWith('#')){
+      let h = hex.replace('#','');
+      if(h.length===3) h = h.split('').map(ch=>ch+ch).join('');
+      r = parseInt(h.slice(0,2),16); g = parseInt(h.slice(2,4),16); b = parseInt(h.slice(4,6),16);
+    } else return '#000';
+    const lum = 0.2126*(r/255)+0.7152*(g/255)+0.0722*(b/255);
+    return lum > 0.6 ? '#000' : '#fff';
+  }
+
+  function applySidebarOnly() {
+    if(!sidebar) return;
+    const original = (localStorage.getItem('themeColor') || '#b7c6bb').toLowerCase();
+    const tone = getTone(original);
+    const contrast = getContrast(tone);
+
+    // sidebar background only
+    sidebar.style.setProperty('background-color', tone, 'important');
+
+    // update sidebar buttons/links (only inside .sidebar)
+    const btns = sidebar.querySelectorAll('ul li button, ul li > button, a');
+    btns.forEach(btn => {
+      const txt = (btn.textContent || '').trim().toUpperCase();
+
+      // keep logout with fixed tone
+      if (btn.classList.contains('logout') || btn.classList.contains('logout-btn')) {
+        btn.style.setProperty('background-color', LOGOUT_BG, 'important');
+        btn.style.setProperty('color', '#fff', 'important');
+        btn.style.setProperty('font-weight', '600', 'important');
+        return;
+      }
+
+      // ensure only GERENCIAMENTO DE METAS E OKR'S is highlighted
+      const isGer = txt.includes('GERENCIAMENTO') && txt.includes('METAS');
+      if (isGer) {
+        btn.style.setProperty('background-color', HIGHLIGHT_BG, 'important');
+        btn.style.setProperty('color', '#000', 'important');
+        btn.style.setProperty('font-weight', '600', 'important');
+        btn.style.setProperty('border-radius', '0.75rem', 'important');
+        return;
+      }
+
+      // normal sidebar buttons follow tone
+      btn.style.setProperty('background-color', tone, 'important');
+      btn.style.setProperty('color', contrast, 'important');
+      btn.style.setProperty('font-weight', '400', 'important');
+    });
+
+    // optional: color left-side icons inside <li> but only within sidebar
+    sidebar.querySelectorAll('ul li > i').forEach(i => {
+      i.style.setProperty('color', getContrast(tone), 'important');
+    });
+  }
+
+  function setSidebarColor(hex){
+    localStorage.setItem('themeColor', hex);
+    applySidebarOnly();
+  }
+
+  window.applySidebarOnly = applySidebarOnly;
+  window.setSidebarColor = setSidebarColor;
+
+  window.addEventListener('DOMContentLoaded', applySidebarOnly);
+})();
+</script>
 <script>
 const sidebar = document.querySelector('.sidebar');
 const sairBtn = document.querySelector('.logout');
 let csvFiles = [];
 let csvCount = 1;
 let okrCount = 0;
+let totalCSVsBackend = 0;
 
 // Aplica cor do tema
 function applyThemeColor() {
   const color = localStorage.getItem('themeColor') || '#b7c6bb';
-  if(sidebar) sidebar.style.backgroundColor = color;
-  if(sairBtn) sairBtn.style.backgroundColor = '#6a8a74';
+  if (sidebar) sidebar.style.backgroundColor = color;
+
+  if (sairBtn) {
+    const innerText = sairBtn.querySelector('span');
+    if (innerText) innerText.style.setProperty('color', '#000', 'important');
+    const innerIcon = sairBtn.querySelector('i');
+    if (innerIcon) innerIcon.style.setProperty('color', '#000', 'important');
+  }
 }
 
 // Redirecionamento
 function redirect(url){ window.location.href=url; }
+
+// 🔹 Carrega automaticamente os usuários do banco de dados
+async function carregarUsuariosDoBanco() {
+  const userList = document.getElementById("userList");
+  
+  // Mostra indicador de carregamento
+  const usersContainer = userList.querySelector('.users-container') || document.createElement('div');
+  usersContainer.className = 'users-container';
+  usersContainer.innerHTML = '<p class="text-gray-500 text-sm p-4">Carregando usuários...</p>';
+  if (!userList.contains(usersContainer)) {
+    userList.appendChild(usersContainer);
+  }
+
+  try {
+    const response = await fetch("http://localhost:4000/listar-usuarios");
+    if (!response.ok) {
+      throw new Error('Erro ao buscar usuários');
+    }
+    
+    const users = await response.json();
+    
+    // Limpa conteúdo antigo
+    usersContainer.innerHTML = '';
+    
+    if (!users.length) {
+      usersContainer.innerHTML = '<p class="text-gray-500 text-sm p-4">Nenhum usuário cadastrado no banco de dados.</p>';
+      return;
+    }
+
+    users.forEach((u) => {
+      const div = document.createElement("div");
+      div.className = "user-item";
+      div.innerHTML = `
+        <img class="user-img" src="${u.foto || 'https://placehold.co/32x32/png?text=U'}" alt="User"/>
+        <div class="user-text">
+          <p class="user-name">${u.nome}</p>
+          <p class="user-role">${u.cargo || "Funcionário"}</p>
+        </div>
+      `;
+      usersContainer.appendChild(div);
+    });
+    
+    mostrarMensagem(`✅ ${users.length} usuário(s) carregado(s) do banco de dados`);
+  } catch (error) {
+    console.error("❌ Erro ao carregar usuários:", error);
+    usersContainer.innerHTML = '<p class="text-red-500 text-sm p-4">Erro ao carregar usuários do banco de dados.</p>';
+  }
+}
+
+// Função para salvar meta no localStorage
+function salvarMetaNoLocalStorage() {
+    const metaValue = document.getElementById('metaValue');
+    const percentValue = document.getElementById('percentValue');
+    
+    if (metaValue && percentValue) {
+        const meta = metaValue.textContent.trim();
+        const percentual = percentValue.textContent.trim().replace('%', '');
+        
+        localStorage.setItem('metaMensal', meta);
+        localStorage.setItem('percentualAtingido', percentual);
+        console.log('✅ Valores salvos no localStorage:', { meta, percentual });
+    }
+}
+
+// Carregar valores do localStorage ao iniciar
+function carregarValoresDoLocalStorage() {
+    const metaSalva = localStorage.getItem('metaMensal');
+    const percentualSalvo = localStorage.getItem('percentualAtingido');
+    
+    if (metaSalva) {
+        document.getElementById('metaValue').textContent = metaSalva;
+    }
+    
+    if (percentualSalvo) {
+        document.getElementById('percentValue').textContent = percentualSalvo + '%';
+    }
+    
+    console.log('📥 Valores carregados do localStorage:', { metaSalva, percentualSalvo });
+}
 
 // Pesquisa simulada
 const searchForm = document.getElementById("searchForm");
@@ -634,13 +815,23 @@ function buscarCSVsDoBanco() {
       console.log("📊 CSVs no banco:", csvs);
       
       if (Array.isArray(csvs) && csvs.length > 0) {
+        totalCSVsBackend = csvs.length;
         csvCount = csvs.length;
         mostrarMensagem(`📊 ${csvs.length} arquivo(s) CSV carregado(s) do banco`);
+        
+        // SALVAR O TOTAL E ATUALIZAR PROGRESSO
+        salvarTotalCSVsBackend(csvs.length);
         atualizarProgressoBackend(csvs.length);
+        
         atualizarInterfaceComCSVs(csvs);
       } else {
+        totalCSVsBackend = 0;
         console.log("ℹ️ Nenhum CSV encontrado no banco");
         document.getElementById("csvArea").innerHTML = "<p class='text-gray-500 text-sm'>Nenhum arquivo CSV encontrado</p>";
+        
+        // SALVAR O TOTAL E ATUALIZAR PROGRESSO
+        salvarTotalCSVsBackend(0);
+        atualizarProgressoBackend(0);
       }
     })
     .catch(error => {
@@ -690,7 +881,6 @@ function atualizarInterfaceComCSVs(csvs) {
     const nameSpan = document.createElement("span");
     nameSpan.id = nameId;
     nameSpan.className = "text-sm text-gray-600";
-    // Mostra apenas o nome original (remove o timestamp)
     const nomeOriginal = csv.nome.includes('_') ? csv.nome.split('_').slice(1).join('_') : csv.nome;
     nameSpan.textContent = nomeOriginal;
     
@@ -729,7 +919,6 @@ function visualizarConteudoCSV(id, nomeArquivo) {
       return response.json();
     })
     .then(data => {
-      // Cria modal para exibir conteúdo
       const modal = document.createElement("div");
       modal.className = "csv-content-modal";
       modal.innerHTML = `
@@ -856,7 +1045,8 @@ document.getElementById("addCsvBtn").addEventListener("click", ()=>{
   setupCsvInput(inputId, nameId);
 });
 
-// Função para adicionar OKR
+// ... código anterior mantido igual ...
+
 function adicionarOKR() {
   const metaElement = document.getElementById("metaValue");
   const metaTotal = parseFloat(metaElement.textContent) || 10;
@@ -866,36 +1056,107 @@ function adicionarOKR() {
     return;
   }
   
-  const meta1 = Math.floor(metaTotal / 2);
-  const meta2 = Math.ceil(metaTotal / 2);
-  
   okrCount++;
   
+  // Buscar OKRs existentes
+  const empresaOKRs = JSON.parse(localStorage.getItem('empresaOKRs')) || [];
+  
+  // Criar novo OKR (não precisa de meta, pois será calculada no okrsadm.html)
+  const novoOKR = {
+    id: Date.now(), // ID único baseado no timestamp
+    objetivo: `OKR ${okrCount}: DIVISÃO DA META ORIGINAL`,
+    okrs: [
+      {
+        descricao: `Meta adicional de CSV`, // Descrição genérica, pois a meta numérica será calculada dinamicamente
+        atual: '0%'
+      }
+    ]
+  };
+  
+  // Adicionar ao array
+  empresaOKRs.push(novoOKR);
+  
+  // Salvar no localStorage
+  localStorage.setItem('empresaOKRs', JSON.stringify(empresaOKRs));
+  
+  // Atualizar interface
   const okrList = document.getElementById("okrList");
-  const novoOkr = document.createElement("div");
-  novoOkr.className = "okr-item";
-  novoOkr.innerHTML = `
+  const novoOkrElement = document.createElement("div");
+  novoOkrElement.className = "okr-item";
+  novoOkrElement.innerHTML = `
     <div class="okr-header">
-      <span>OKR ${okrCount}: DIVISÃO DA META ORIGINAL</span>
-      <button type="button" class="btn-trash" onclick="removerOKR(this)"><i class="fas fa-trash-alt"></i></button>
+      <span>${novoOKR.objetivo}</span>
+      <button type="button" class="btn-trash" onclick="removerOKR(${novoOKR.id})"><i class="fas fa-trash-alt"></i></button>
     </div>
     <div class="okr-footer">
-      <span>Meta 1: ${meta1} CSVs | Meta 2: ${meta2} CSVs</span>
+      <span>1 Resultado Chave</span>
       <span>Aberto <i class="fas fa-chevron-down"></i></span>
     </div>
   `;
   
-  okrList.appendChild(novoOkr);
-  mostrarMensagem(`✅ OKR criado! Meta dividida em: ${meta1} e ${meta2} CSVs`);
+  okrList.appendChild(novoOkrElement);
+  mostrarMensagem(`✅ OKR criado!`);
 }
 
-// Função para remover OKR
-function removerOKR(botao) {
-  const okrItem = botao.closest('.okr-item');
-  okrItem.remove();
+// Função para remover OKR - MODIFICADA
+function removerOKR(id) {
+  // Buscar OKRs existentes
+  let empresaOKRs = JSON.parse(localStorage.getItem('empresaOKRs')) || [];
+  
+  // Filtrar removendo o OKR com o ID especificado
+  empresaOKRs = empresaOKRs.filter(okr => okr.id !== id);
+  
+  // Salvar no localStorage
+  localStorage.setItem('empresaOKRs', JSON.stringify(empresaOKRs));
+  
+  // Recarregar a lista de OKRs na interface
+  carregarOKRsNaInterface();
+  
   mostrarMensagem("🗑️ OKR removido!");
 }
 
+// Função para carregar OKRs na interface
+function carregarOKRsNaInterface() {
+  const okrList = document.getElementById("okrList");
+  const empresaOKRs = JSON.parse(localStorage.getItem('empresaOKRs')) || [];
+  
+  okrList.innerHTML = '';
+  
+  empresaOKRs.forEach(okr => {
+    const okrElement = document.createElement("div");
+    okrElement.className = "okr-item";
+    okrElement.innerHTML = `
+      <div class="okr-header">
+        <span>${okr.objetivo}</span>
+        <button type="button" class="btn-trash" onclick="removerOKR(${okr.id})"><i class="fas fa-trash-alt"></i></button>
+      </div>
+      <div class="okr-footer">
+        <span>${okr.okrs.length} Resultados Chaves</span>
+        <span>Aberto <i class="fas fa-chevron-down"></i></span>
+      </div>
+    `;
+    
+    okrList.appendChild(okrElement);
+  });
+  
+  // Atualizar contador
+  okrCount = empresaOKRs.length;
+}
+
+// ... resto do código mantido igual ...
+
+// Na inicialização, carregar OKRs existentes
+window.addEventListener("DOMContentLoaded", () => {
+  applyThemeColor();
+  
+  // Carregar valores do localStorage ao iniciar
+  carregarValoresDoLocalStorage();
+  
+  // Carregar OKRs existentes
+  carregarOKRsNaInterface();
+  
+  // ... resto do código de inicialização mantido igual ...
+});
 // Limpa CSV
 function clearCsv(inputId,nameId){
   const input = document.getElementById(inputId);
@@ -934,10 +1195,10 @@ function mostrarMensagem(texto, erro=false){
 
 // Atualiza barra de progresso
 function atualizarPercentual(){
-  const metaElement = document.getElementById("metaValue");
+  const metaElement = document.getElementById('metaValue');
   const meta = parseFloat(metaElement.innerText) || 10;
   
-  let totalCSV = csvFiles.length;
+  let totalCSV = totalCSVsBackend;
   
   let targetPercent = 0;
   if (meta > 0) targetPercent = (totalCSV / meta) * 100;
@@ -950,11 +1211,19 @@ function atualizarPercentual(){
   bar.style.width = targetPercent + "%";
   label.innerText = `Progresso: ${Math.round(targetPercent)}% (${totalCSV}/${meta} arquivos)`;
   percentLabel.innerText = Math.round(targetPercent) + "%";
+  
+  salvarMetaNoLocalStorage();
 }
 
-// Atualiza progresso com dados do backend
+// Adicione esta função para salvar o total de CSVs
+function salvarTotalCSVsBackend(total) {
+  localStorage.setItem('totalCSVsBackend', total.toString());
+  console.log('💾 totalCSVsBackend salvo:', total);
+}
+
+// Modifique a função atualizarProgressoBackend:
 function atualizarProgressoBackend(totalBackend) {
-  const metaElement = document.getElementById("metaValue");
+  const metaElement = document.getElementById('metaValue');
   const meta = parseFloat(metaElement.innerText) || 10;
   
   const percentual = Math.min((totalBackend / meta) * 100, 100);
@@ -967,14 +1236,57 @@ function atualizarProgressoBackend(totalBackend) {
   label.innerText = `Progresso: ${Math.round(percentual)}% (${totalBackend}/${meta} arquivos)`;
   percentLabel.innerText = Math.round(percentual) + "%";
   
+  // SALVAR O TOTAL DE CSVs NO LOCALSTORAGE
+  salvarTotalCSVsBackend(totalBackend);
+  
+  salvarMetaNoLocalStorage();
+  
   atualizarGraficosComCSV(totalBackend, meta);
+}
+
+// Modifique a função buscarCSVsDoBanco para salvar o total:
+function buscarCSVsDoBanco() {
+  console.log("🔄 Buscando CSVs do banco...");
+  
+  fetch("http://localhost:4000/listar-csv")
+    .then(response => {
+      if (!response.ok) throw new Error('Erro ao buscar CSVs');
+      return response.json();
+    })
+    .then(csvs => {
+      console.log("📊 CSVs no banco:", csvs);
+      
+      if (Array.isArray(csvs) && csvs.length > 0) {
+        totalCSVsBackend = csvs.length;
+        csvCount = csvs.length;
+        mostrarMensagem(`📊 ${csvs.length} arquivo(s) CSV carregado(s) do banco`);
+        
+        // SALVAR O TOTAL E ATUALIZAR PROGRESSO
+        salvarTotalCSVsBackend(csvs.length);
+        atualizarProgressoBackend(csvs.length);
+        
+        atualizarInterfaceComCSVs(csvs);
+      } else {
+        totalCSVsBackend = 0;
+        console.log("ℹ️ Nenhum CSV encontrado no banco");
+        document.getElementById("csvArea").innerHTML = "<p class='text-gray-500 text-sm'>Nenhum arquivo CSV encontrado</p>";
+        
+        // SALVAR O TOTAL E ATUALIZAR PROGRESSO
+        salvarTotalCSVsBackend(0);
+        atualizarProgressoBackend(0);
+      }
+    })
+    .catch(error => {
+      console.error("❌ Erro ao buscar CSVs do banco:", error.message);
+      mostrarMensagem("❌ Erro ao carregar arquivos do banco", true);
+    });
 }
 
 // Atualiza gráficos com base nos CSVs
 function atualizarGraficosComCSV(totalCSV = null, meta = null){
   const metaElement = document.getElementById("metaValue");
   const finalMeta = meta || parseFloat(metaElement.innerText) || 10;
-  const finalTotalCSV = totalCSV || csvFiles.length;
+  const finalTotalCSV = totalCSV !== null ? totalCSV : totalCSVsBackend;
   
   let targetPercent = 0;
   if (finalMeta > 0) targetPercent = (finalTotalCSV / finalMeta) * 100;
@@ -1100,8 +1412,8 @@ function atualizarGraficosComCSV(totalCSV = null, meta = null){
 
 // Configurar edição de meta
 function configurarEdicaoMeta() {
-  const editMetaBtn = document.getElementById("editMetaBtn");
-  const metaValue = document.getElementById("metaValue");
+  const editMetaBtn = document.getElementById('editMetaBtn');
+  const metaValue = document.getElementById('metaValue');
   
   if (editMetaBtn && metaValue) {
     editMetaBtn.onclick = function() {
@@ -1127,7 +1439,9 @@ function configurarEdicaoMeta() {
         newP.className = "meta-value";
         newP.textContent = newValue;
         input.replaceWith(newP);
-        localStorage.setItem("metaMensal", newValue);
+        
+        salvarMetaNoLocalStorage();
+        
         mostrarMensagem("✅ Meta atualizada!");
         configurarEdicaoMeta();
         atualizarPercentual();
@@ -1172,6 +1486,13 @@ function testarConexaoCompleta() {
 // Inicialização
 window.addEventListener("DOMContentLoaded", () => {
   applyThemeColor();
+  
+  // Carregar valores do localStorage ao iniciar
+  carregarValoresDoLocalStorage();
+  
+  // Carregar usuários do banco de dados
+  carregarUsuariosDoBanco();
+  
   const savedMeta = localStorage.getItem("metaMensal");
   if(savedMeta) {
     document.getElementById("metaValue").textContent = savedMeta;
@@ -1182,14 +1503,12 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("addOkrBtn").addEventListener("click", adicionarOKR);
   
   document.getElementById("createChartBtn").addEventListener("click", () => {
-    if (csvFiles.length === 0) {
-      mostrarMensagem("⚠️ Adicione arquivos CSV primeiro!", true);
-      return;
-    }
     atualizarGraficosComCSV();
   });
   
   document.getElementById("refreshBtn").addEventListener("click", buscarCSVsDoBanco);
+  
+  document.getElementById("refreshUsersBtn").addEventListener("click", carregarUsuariosDoBanco);
   
   document.getElementById("debugBtn").addEventListener("click", testarConexaoCompleta);
   
@@ -1213,8 +1532,6 @@ function testarConexaoBackend() {
     });
 }
 
-
-
 setTimeout(() => {
   testarConexaoBackend();
 }, 100);
@@ -1223,93 +1540,113 @@ setTimeout(() => {
 window.debug = {
   testarConexao: testarConexaoCompleta,
   buscarCSVs: buscarCSVsDoBanco,
+  carregarUsuarios: carregarUsuariosDoBanco,
   limparInterface: () => { document.getElementById("csvArea").innerHTML = ""; },
   mostrarCSVs: () => console.log("CSVs locais:", csvFiles)
 };
 </script>
-</div>
-   <!-- Bottom right AI icon -->
-   <div class="fixed bottom-4 right-4 z-50 flex items-end">
-     <div id="chatWindow" class="hidden flex flex-col w-72 h-80 bg-gray-800 text-white rounded-xl shadow-lg mr-3 overflow-hidden">
-       <div class="px-3 py-2 bg-gray-900 text-sm font-semibold">Assistente</div>
-       <div id="chatMessages" class="flex-1 p-3 overflow-auto text-sm space-y-2">
-         <!-- mensagens inseridas aqui -->
-       </div>
-       <div class="p-2 bg-gray-800 flex items-center gap-2">
-         <input id="chatInput" type="text" placeholder="Digite aqui" class="flex-1 rounded-full px-3 py-2 text-black text-sm" />
-         <button id="chatSend" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">➤</button>
-       </div>
-     </div>
 
-     <button id="chatToggle" aria-label="Abrir chat" title="Chat" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-       AI
-     </button>
-   </div>
+<script>
+  // Executa ao carregar a página
+window.addEventListener('DOMContentLoaded', () => {
+  protegerPagina();
+  applyThemeColor();
+  showLoggedUser();
 
-   <style>
-     #chatWindow .bot { background:#333; padding:8px 10px; border-radius:8px; max-width:85%; }
-     #chatWindow .user { background:#e5e7eb; color:#000; padding:8px 10px; border-radius:8px; max-width:85%; margin-left:auto; }
-   </style>
+  // conecta o botão de logout
+  const logoutBtn = document.querySelector('.logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', logout);
+  }
+});
+      // 🔹 BOTÃO DE SAIR - REDIRECIONA PARA index.html
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+     
+        // limpa dados de login se houver
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        // redireciona para a página inicial
+        window.location.href = 'index.html';
+      
+    });
+</script>
 
-   <script>
-     (function(){
-       const toggle = document.getElementById('chatToggle');
-       const win = document.getElementById('chatWindow');
-       const msgs = document.getElementById('chatMessages');
-       const input = document.getElementById('chatInput');
-       const send = document.getElementById('chatSend');
-       const SERVER = "http://localhost:4000"; // ajuste se usar outro host/porta
+<script>
+(function(){
+  if (window._gmok_sidebar_applied_adm) return;
+  window._gmok_sidebar_applied_adm = true;
 
-       function appendMessage(text, cls){
-         const el = document.createElement('div');
-         el.className = cls === 'user' ? 'user' : 'bot';
-         el.textContent = text;
-         msgs.appendChild(el);
-         msgs.scrollTop = msgs.scrollHeight;
-       }
+  const CARD_MAP = {
+    '#fce442': '#FFF6B3',
+    '#1c5c8c': '#AEB4F5',
+    '#d4534e': '#E8BAB9',
+    '#e6eddf': '#e6eddf'
+  };
 
-       // toggle e mensagem inicial
-       toggle.addEventListener('click', () => {
-         const isHidden = win.classList.contains('hidden');
-         if (isHidden) {
-           win.classList.remove('hidden');
-           if (!win.dataset.initialized) {
-             appendMessage('Olá! Precisa de ajuda?', 'bot');
-             win.dataset.initialized = 'true';
-             setTimeout(() => input.focus(), 200);
-           }
-         } else {
-           win.classList.add('hidden');
-         }
-       });
+  function toneFor(hex){ return CARD_MAP[(hex||'').toString().trim().toLowerCase()] || hex || '#b7c6bb'; }
+  function isDark(hex){
+    try {
+      let h = (hex||'').replace('#','').trim();
+      if (!h) return false;
+      if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+      const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+      return lum < 0.6;
+    } catch { return false; }
+  }
+  function darken(hex, pct){
+    try{
+      let h = (hex||'#000').replace('#','').trim();
+      if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+      const r = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(0,2),16) * (1 - pct/100))));
+      const g = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(2,4),16) * (1 - pct/100))));
+      const b = Math.max(0, Math.min(255, Math.floor(parseInt(h.slice(4,6),16) * (1 - pct/100))));
+      return '#' + [r,g,b].map(n=>n.toString(16).padStart(2,'0')).join('');
+    }catch(e){ return hex; }
+  }
 
-       async function sendMessage(){
-         const v = input.value.trim();
-         if (!v) return;
-         appendMessage(v, 'user');
-         input.value = '';
-         appendMessage('...', 'bot'); // indicador de typing
-         const typing = msgs.lastChild;
-         try {
-           const resp = await fetch(SERVER + '/chat', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ message: v })
-           });
-           const data = await resp.json();
-           typing.textContent = data.reply || 'Sem resposta.';
-           typing.className = 'bot';
-         } catch (e) {
-           typing.textContent = 'Erro ao conectar ao servidor.';
-           typing.className = 'bot';
-         }
-         msgs.scrollTop = msgs.scrollHeight;
-       }
+  function applySidebarColor(){
+    const raw = (localStorage.getItem('themeColor') || '#fce442').toString().trim();
+    const tone = toneFor(raw);
+    const highlight = darken(raw, 18);
+    const s = document.querySelector('aside.sidebar') || document.querySelector('.sidebar') || document.querySelector('nav');
+    if (!s) return;
 
-       send.addEventListener('click', sendMessage);
-       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-     })();
-   </script>
-  </div>
+    s.style.setProperty('background-color', tone, 'important');
+
+    const textForHighlight = isDark(highlight) ? '#fff' : '#000';
+
+    const gerBtn = Array.from(s.querySelectorAll('a, button, li'))
+      .find(el => {
+        const txt = (el.textContent||'').toUpperCase();
+        return txt.includes('GERENCIAMENTO') && (txt.includes('META') || txt.includes('METAS') || txt.includes("OKR"));
+      });
+    if (gerBtn) {
+      gerBtn.style.setProperty('background-color', highlight, 'important');
+      gerBtn.style.setProperty('color', textForHighlight, 'important');
+      gerBtn.style.setProperty('font-weight', '600', 'important');
+      gerBtn.style.setProperty('border-radius', '0.75rem', 'important');
+    }
+
+    const logoutBtn = s.querySelector('.logout-btn') || s.querySelector('.logout') || document.querySelector('.logout-btn') || document.querySelector('.logout');
+    if (logoutBtn) {
+      logoutBtn.style.setProperty('background-color', highlight, 'important');
+      logoutBtn.style.setProperty('color', textForHighlight, 'important');
+      logoutBtn.style.setProperty('font-weight', '600', 'important');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applySidebarColor);
+  } else {
+    applySidebarColor();
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'themeColor') applySidebarColor();
+  });
+})();
+</script>
+
 </body>
 </html>

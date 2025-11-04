@@ -100,4 +100,30 @@ body {
   background-color: #dbe6d5;
   transition: background 0.2s;
 }
-    
+
+/* Centraliza apenas o bloco de texto dentro dos cards sem mover os botões */
+.card-text-center {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* centraliza verticalmente enquanto o pai usa justify-between */
+  gap: 1.25rem; /* restaura espaçamento entre título e parágrafo */
+}
+
+/* Mantém espaçamento/line-height como antes */
+.card-text-center h2 {
+  margin: 0;
+  line-height: 1.25; /* equivalente a leading-tight */
+}
+
+.card-text-center p {
+  margin: 0;
+  line-height: 1.25; /* mantém espaçamento entre as linhas do parágrafo */
+}
+
+/* Garante que o container de ícones/botões fique alinhado ao início (esquerda) */
+.card-text-center + .flex {
+  align-self: flex-start;
+}
